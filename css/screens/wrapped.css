@@ -1,0 +1,38 @@
+/* WRAPPED */
+.wrapped-layout { display: grid; grid-template-columns: 38% 62%; }
+.persona-panel { padding: 32px; background: #e2e7cc; border-right: var(--border); text-align: center; }
+.persona-panel > .eyebrow { font-size: 9px; }
+.wrapped-portrait { width: 160px; height: 160px; margin: 25px auto; background: #f0dba7; border: 3px solid var(--wood-dark); position: relative; box-shadow: 5px 5px 0 #a8b08e; }
+.wrapped-portrait img { width: 100%; height: 100%; object-fit: cover; }
+.wrapped-portrait > span { position: absolute; bottom: -12px; right: -12px; padding: 8px; background: var(--forest); color: var(--cream); border: 2px solid var(--wood-dark); }
+.persona-panel h2 { font: 24px/1.6 var(--font-pixel); color: var(--forest); }
+.persona-tagline { font: italic 18px/1.6 Georgia,serif; margin: 14px 0; }
+.strengths { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+.strengths .badge { font-size: 10px; }
+.wrapped-record { padding: 30px; }
+.wrapped-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.wrapped-stats .stat-card { padding: 15px; }
+.wrapped-stats .stat-card label { font-size: 9px; letter-spacing: 0; }
+.wrapped-stats .stat-card strong { font-size: 19px; }
+.record-details { display: grid; gap: 12px; margin: 25px 0; }
+.record-details > div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed #c7b99e; padding-bottom: 8px; font-size: 14px; }
+.record-details dd { margin: 0; font-weight: bold; text-align: right; }
+.career-timeline { border-top: var(--border); padding: 25px 30px; }
+.career-timeline h3 { font: 11px var(--font-pixel); margin-bottom: 20px; }
+.career-timeline > div { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.career-timeline article { display: grid; grid-template-columns: 25px 1fr; align-items: center; column-gap: 12px; border-left: 3px solid #bdd0a5; padding-left: 16px; }
+.career-timeline article > span { grid-column: span 2; font: 10px var(--font-mono); color: var(--muted); margin-bottom: 8px; }
+.career-timeline strong { font-size: 13px; }
+.career-timeline small { grid-column: 2; font-size: 11px; color: var(--muted); }
+.wrapped-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+.wrapped-buttons .pixel-button { font-size: 10px; }
+@media (max-width: 1100px) {
+  .wrapped-stats { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 760px) {
+  .wrapped-layout { grid-template-columns: 1fr; }
+  .persona-panel { border-right: 0; border-bottom: var(--border); }
+  .wrapped-record { padding: 22px; }
+  .career-timeline { padding: 22px; }
+  .career-timeline > div { grid-template-columns: 1fr; }
+}

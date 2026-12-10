@@ -1,10 +1,20 @@
 import { spawnSync } from 'node:child_process';
 import { readdir } from 'node:fs/promises';
 const root = new URL('../', import.meta.url);
-for (const file of await readdir(new URL('js/', root))) {
-  if (!file.endsWith('.js')) continue;
-  const result = spawnSync(process.execPath, ['--check', new URL(`js/${file}`, root).pathname], { encoding: 'utf8' });
+async function modules(directory) {
+  const result = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const file = new URL(entry.name + (entry.isDirectory() ? '/' : ''), directory);
+    if (entry.isDirectory()) result.push(...await modules(file));
+    else if (entry.name.endsWith('.js')) result.push(file);
+  }
+  return result;
+}
+const files = await modules(new URL('js/', root));
+for (const file of files) {
+  const result = spawnSync(process.execPath, ['--check', file.pathname], { encoding: 'utf8' });
   if (result.status !== 0) { console.error(result.stderr); process.exit(1); }
 }
-console.log('All five JavaScript modules pass syntax checks.');
+console.log(`All ${files.length} JavaScript modules pass syntax checks.`);
 await import('./smoke.mjs');
+await import('./render-smoke.mjs');

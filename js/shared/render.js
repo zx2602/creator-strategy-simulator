@@ -1,0 +1,17 @@
+import { gameState } from '../state.js';
+import { updateHUD } from './hud.js';
+import { renderStart, stepTrack } from './shell.js';
+import { renderCreator, renderTrends, renderContent } from '../features/creator-market/view.js';
+import { renderPerformance, renderOperation } from '../features/operations/view.js';
+import { renderWrapped } from '../features/wrapped/view.js';
+
+// Integration-owned registry: feature owners export renderers, never duplicate state.
+const screens = { start: renderStart, creator: renderCreator, trends: renderTrends, content: renderContent, performance: renderPerformance, operation: renderOperation, wrapped: renderWrapped };
+
+export function renderScreen({ focus = true } = {}) {
+  updateHUD();
+  const main = document.querySelector('#main');
+  main.innerHTML = stepTrack() + screens[gameState.phase]();
+  document.title = `${gameState.phase === 'start' ? 'Creator Life' : { creator: 'Choose Your Creator', trends: 'Trend Brief', content: 'Choose Content', performance: 'First Results', operation: 'Your Next Move', wrapped: 'Creator Wrapped' }[gameState.phase]} · Strategy Simulator`;
+  if (focus) { main.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
+}

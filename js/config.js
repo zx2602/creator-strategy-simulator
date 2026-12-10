@@ -79,9 +79,19 @@ export const GAME_CONFIG = deepFreeze({
       business: { revenue: 0.4, efficiency: 0.3, budget: 0.3 }, sustainable: { conversion: 0.35, sentiment: 0.35, budget: 0.3 },
     },
   },
+  // Existing presentation thresholds relocated from UI; no balance changes.
+  presentation: {
+    trendLabels: [{ min: 85, label: 'Surging ↑↑' }, { min: 75, label: 'Rising ↑' }, { min: 65, label: 'Stable →' }, { min: 0, label: 'Cooling ↓' }],
+    competitionLabels: [{ min: 80, label: 'Very high' }, { min: 65, label: 'High' }, { min: 45, label: 'Medium' }, { min: 0, label: 'Low' }],
+    interestLabels: [{ min: 85, label: 'Very high' }, { min: 75, label: 'High' }, { min: 65, label: 'Medium' }, { min: 0, label: 'Low' }],
+    fitLabels: [{ min: 90, label: 'Natural fit' }, { min: 75, label: 'Good fit' }, { min: 65, label: 'Room to grow' }, { min: 0, label: 'A new challenge' }],
+  },
   // Explicit demo fixtures, NOT agreed balance rules. Replace in Phase 2.
   prototype: {
     enabled: true,
+    organicLabel: 'Good Start',
+    brandOffer: 240,
+    strengths: ['Finding your lane', 'Making thoughtful choices'],
     organicViews: { lifestyle: [15000, 15500, 16500], study: [16000, 17000, 13000], comedy: [18000, 12000, 19000], beauty: [14000, 16500, 14500] },
     additionalReach: { promote: { 50: 0.35, 100: 0.8, 150: 1.25 }, optimize: 0.65, pivot: 0.75, hold: 0.35 },
     persona: { name: 'Sustainable Creator', subtitle: 'A little care goes a long way.', description: 'This is an illustrative persona for the visual prototype. Final persona scoring will compare all four V1 routes in Phase 2.' },

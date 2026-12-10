@@ -1,0 +1,45 @@
+import { GAME_CONFIG } from '../../config.js';
+import { gameState } from '../../state.js';
+import { icon, number, compact, money, dots, badge, art, button, intro, renderStat, fitLabel } from '../../shared/ui.js';
+import { canOperate } from './logic.js';
+import { showModal } from '../../shared/modal.js';
+
+export function renderPerformance() {
+  const perf = gameState.currentPerformance;
+  const content = GAME_CONFIG.content[gameState.currentContent];
+  return `${intro(`DAY ${gameState.currentRound} / THE FIRST RESULTS`, 'You put yourself out there.', 'Your video is live. Let’s see who found their way to your little corner of the internet.', badge('SAMPLE ORGANIC RESULT', 'yellow'))}
+    <section class="performance-panel panel"><div class="panel-bar"><span>STUDIO / LIVE POST</span>${dots}</div><div class="performance-layout"><div class="video-preview ${content.color}"><div class="pixel-phone"><div class="phone-notch"></div>${art(gameState.creatorType)}<span class="phone-label">${content.shortName.toUpperCase()} DIARIES</span><span class="phone-play">${icon('play')}</span></div><span class="badge">${icon(content.icon)} ${content.name}</span></div><div class="performance-copy"><span class="badge green">${icon('spark')} ${perf.label.toUpperCase()}</span><h2>A little spark.<br>A promising start.</h2><p>People are finding your video organically. Now you get to decide what happens next.</p><div class="performance-stats">${renderStat('Organic views', number(perf.organicViews), 'No paid promotion')}${renderStat('New followers', `+${number(perf.followers)}`, 'A few new familiar faces')}</div><p class="prototype-note">PHASE 1 SAMPLE · Deterministic preview values. The full V1 performance score and randomness arrive in Phase 2.</p></div></div></section>
+    <div class="screen-actions"><span class="hint">${icon('coin')} You haven’t spent a thing yet. Your next choice is an operating decision.</span>${button('MAKE MY NEXT MOVE', 'to-operation')}</div>`;
+}
+
+export function renderOperation() {
+  const options = [
+    { key: 'promote', icon: 'megaphone', color: 'pink', name: 'Promote', line: 'Give your video a bigger stage.', detail: 'Spend to bring in more reach. Paid attention may convert less deeply.', cost: GAME_CONFIG.actions.promote.tiers.map(tier => money(tier.cost)).join(' / '), benefit: 'More exposure' },
+    { key: 'optimize', icon: 'tools', color: 'yellow', name: 'Optimize', line: 'Make a good idea even better.', detail: 'Refine the hook, caption, or presentation. Invest in audience connection.', cost: money(GAME_CONFIG.actions.optimize.cost), benefit: `${gameState.optimizationCount} / ${GAME_CONFIG.actions.optimize.maxPerPath} used on this path` },
+    { key: 'pivot', icon: 'pivot', color: 'purple', name: 'Pivot', line: 'A new lane. A fresh beginning.', detail: 'Leave this video to try a new category. A change of direction has a cost.', cost: money(GAME_CONFIG.actions.pivot.cost), benefit: 'Start a different video' },
+    { key: 'hold', icon: 'plant', color: 'green', name: 'Hold', line: 'Give it a little room to grow.', detail: 'Let natural traffic do its thing. Save your budget for another day.', cost: GAME_CONFIG.actions.hold.cost === 0 ? 'FREE' : money(GAME_CONFIG.actions.hold.cost), benefit: 'Keep your options open' },
+  ];
+  return `${intro(`DAY ${gameState.currentRound} / THE OPERATING DESK`, 'Your next move matters.', 'One video. Four possible directions. There’s more than one way to grow.', badge(`${GAME_CONFIG.content[gameState.currentContent].name} · LIVE`, 'green'))}
+    <div class="current-post"><span>${icon('camera')} YOUR CURRENT VIDEO</span><strong>${compact(gameState.currentPerformance.views)} views</strong><span>Budget available <b>${money(gameState.budget)}</b></span></div>
+    <div class="operation-grid">${options.map(option => `<button type="button" class="operation-card ${option.color}" data-action="operation" data-key="${option.key}" ${!canOperate(option.key) ? 'disabled' : ''}><span class="operation-icon">${icon(option.icon)}</span><span class="operation-price">${option.cost}</span><h2>${option.name}</h2><strong>${option.line}</strong><p>${option.detail}</p><span class="operation-benefit">${option.benefit}</span><span class="operation-select">CHOOSE ${option.name.toUpperCase()}</span></button>`).join('')}</div>
+    <div class="tip-strip">${icon('bulb')}<p><strong>Attention is only one part of the story.</strong> Think about your budget, community, and the kind of creator you want to become.</p></div>
+    <p class="prototype-note operation-note">PHASE 1 · Action costs are active. Reach changes are illustrative; promotion efficiency, optimization score effects, and contextual event probabilities are pending.</p>`;
+}
+
+export function renderOperationDialog(action, { amount = GAME_CONFIG.actions.promote.tiers[0].cost, pivotKey = null } = {}) {
+  const currentKey = gameState.currentContent;
+  const config = GAME_CONFIG.actions[action];
+  if (action === 'promote') {
+    return showModal('Give it a bigger stage.', `<p>Pick a promotion budget. Strong videos will use paid reach more efficiently in the full game.</p><div class="option-list">${config.tiers.map(tier => `<button type="button" class="option-button" data-action="select-promotion" data-amount="${tier.cost}" aria-pressed="${tier.cost === amount}" ${tier.cost > gameState.budget ? 'disabled' : ''}><strong>${money(tier.cost)}</strong>×${tier.reach.toFixed(2)} reach</button>`).join('')}</div><p class="prototype-note">V1 reach targets shown. This preview applies a simplified reach increase.</p><div class="dialog-actions">${button(`SPEND ${money(amount)} & PROMOTE`, 'confirm-operation')}${button('KEEP THINKING', 'close-modal', '')}</div>`);
+  }
+  if (action === 'pivot') {
+    return showModal('A fresh direction.', `<p>Spend <strong>${money(GAME_CONFIG.actions.pivot.cost)}</strong> to stop this video’s growth and try a new content lane.</p><div class="pivot-options">${Object.keys(GAME_CONFIG.content).filter(key => key !== currentKey).map(key => `<button type="button" class="pivot-option" data-action="select-pivot" data-key="${key}" aria-pressed="${pivotKey === key}">${icon(GAME_CONFIG.content[key].icon)}<span>${GAME_CONFIG.content[key].name}</span><span>${fitLabel(GAME_CONFIG.creators[gameState.creatorType].fit[key])}</span></button>`).join('')}</div><p class="prototype-note">Your existing views stay. The new video starts at ${GAME_CONFIG.actions.pivot.firstViews * 100}% of its sample organic reach. Optimization resets.</p><div class="dialog-actions">${button(`SPEND ${money(GAME_CONFIG.actions.pivot.cost)} & PIVOT`, 'confirm-operation', 'primary', !pivotKey)}${button('KEEP THINKING', 'close-modal', '')}</div>`);
+  }
+  const optimize = action === 'optimize';
+  showModal(optimize ? 'A little polish goes far.' : 'Let it find its people.', `<div class="dialog-hero-icon">${icon(optimize ? 'tools' : 'plant')}</div><p>${optimize ? `Spend <strong>${money(GAME_CONFIG.actions.optimize.cost)}</strong> to improve your hook, caption, and presentation. Gain sample reach and <strong>+${GAME_CONFIG.actions.optimize.sentiment} sentiment</strong>.` : `Spend <strong>${money(GAME_CONFIG.actions.hold.cost)}</strong> and let natural traffic keep growing. Your budget stays ready for the next opportunity.`}</p><p class="prototype-note" style="margin-top:16px">${optimize ? `This path has ${GAME_CONFIG.actions.optimize.maxPerPath - gameState.optimizationCount} optimization${GAME_CONFIG.actions.optimize.maxPerPath - gameState.optimizationCount === 1 ? '' : 's'} available. The V1 +${GAME_CONFIG.actions.optimize.scoreBonus} score bonus is stored for future engine integration.` : `This preview adds ${GAME_CONFIG.prototype.additionalReach.hold * 100}% of the sample base views. Contextual event risk is not active.`}</p><div class="dialog-actions">${button(optimize ? `SPEND ${money(GAME_CONFIG.actions.optimize.cost)} & OPTIMIZE` : 'HOLD & SAVE MY BUDGET', 'confirm-operation')}${button('KEEP THINKING', 'close-modal', '')}</div>`);
+}
+
+export function showOperationResult(result) {
+  const last = gameState.currentRound === GAME_CONFIG.rounds;
+  showModal('Another chapter in the making.', `<span class="badge green">${GAME_CONFIG.actions[result.action].name.toUpperCase()} COMPLETE</span><div class="result-stats">${renderStat('Additional views', `+${compact(result.views)}`)}${renderStat('New followers', `+${number(result.followers)}`)}${renderStat('Budget left', money(gameState.budget))}</div><p>${result.action === 'hold' ? 'Sometimes giving an idea time is a strategy of its own.' : result.action === 'pivot' ? 'A new lane, a new chance to find your people.' : result.action === 'optimize' ? 'You invested a little care in your content and community.' : 'Your idea reached a few more corners of the internet.'}</p><p class="prototype-note" style="margin-top:14px">Illustrative results. No automatic events are active in Phase 1.</p><div class="dialog-actions">${button(last ? 'OPEN MY CREATOR WRAPPED' : `WAKE UP TO DAY ${gameState.currentRound + 1}`, 'next-round')}</div>`, { closeable: false, eyebrow: `DAY ${gameState.currentRound} / END OF DAY` });
+}

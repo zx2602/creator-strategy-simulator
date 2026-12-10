@@ -1,13 +1,7 @@
-import { GAME_CONFIG } from './config.js';
-import { gameState } from './state.js';
-
-export const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-export const getMarket = (round = gameState.currentRound) => GAME_CONFIG.markets[round - 1];
-
-export function chooseCreator(key) {
-  if (!GAME_CONFIG.creators[key]) throw new Error('Choose an available creator.');
-  gameState.creatorType = key;
-}
+import { GAME_CONFIG } from '../../config.js';
+import { gameState } from '../../state.js';
+import { getMarket } from '../creator-market/logic.js';
+import { clamp, pending } from '../../shared/logic.js';
 
 export function chooseContent(key) {
   if (!GAME_CONFIG.content[key]) throw new Error('Choose an available content lane.');
@@ -25,10 +19,11 @@ export function calculateFollowers(views, contentKey, modifier = 1) {
 }
 
 // PHASE 1 ONLY: deterministic fixture, not the final performance model.
+
 export function getPrototypePerformance(contentKey = gameState.currentContent, reach = 1) {
   const creator = GAME_CONFIG.creators[gameState.creatorType];
   const views = Math.round(GAME_CONFIG.prototype.organicViews[contentKey][gameState.currentRound - 1] * creator.viewMultiplier * reach);
-  return { round: gameState.currentRound, content: contentKey, baseViews: views, organicViews: views, views, followers: calculateFollowers(views, contentKey), label: 'Good Start', performanceScore: null, isPrototype: true };
+  return { round: gameState.currentRound, content: contentKey, baseViews: views, organicViews: views, views, followers: calculateFollowers(views, contentKey), label: GAME_CONFIG.prototype.organicLabel, performanceScore: null, isPrototype: true };
 }
 
 function recordPerformance(performance) {
@@ -46,7 +41,7 @@ export function publishPrototypeContent() {
   return performance;
 }
 
-export function getOperationCost(action, amount = 50) {
+export function getOperationCost(action, amount = GAME_CONFIG.actions.promote.tiers[0].cost) {
   if (!GAME_CONFIG.actions[action]) throw new Error('Choose an available action.');
   if (action === 'promote') {
     if (!GAME_CONFIG.actions.promote.tiers.some(tier => tier.cost === amount)) throw new Error('Choose a valid promotion budget.');
@@ -55,12 +50,12 @@ export function getOperationCost(action, amount = 50) {
   return GAME_CONFIG.actions[action].cost;
 }
 
-export function canOperate(action, amount = 50) {
+export function canOperate(action, amount = GAME_CONFIG.actions.promote.tiers[0].cost) {
   return gameState.budget >= getOperationCost(action, amount)
     && !(action === 'optimize' && gameState.optimizationCount >= GAME_CONFIG.actions.optimize.maxPerPath);
 }
 
-export function previewPrototypeOperation(action, amount = 50, pivotKey = null) {
+export function previewPrototypeOperation(action, amount = GAME_CONFIG.actions.promote.tiers[0].cost, pivotKey = null) {
   const cost = getOperationCost(action, amount);
   const current = gameState.currentPerformance;
   if (!current) throw new Error('Publish a video first.');
@@ -72,9 +67,9 @@ export function previewPrototypeOperation(action, amount = 50, pivotKey = null) 
   return { action, cost, views, followers, pivotKey, sentiment: action === 'optimize' ? GAME_CONFIG.actions.optimize.sentiment : 0, isPrototype: true };
 }
 
-export function applyPrototypeOperation(action, amount = 50, pivotKey = null) {
+export function applyPrototypeOperation(action, amount = GAME_CONFIG.actions.promote.tiers[0].cost, pivotKey = null) {
   if (gameState.lastOperation?.round === gameState.currentRound) throw new Error('This round is already complete.');
-  if (!canOperate(action, amount)) throw new Error(action === 'optimize' && gameState.optimizationCount >= 2 ? 'This content path has already been optimized twice.' : 'There isn’t enough budget for that action.');
+  if (!canOperate(action, amount)) throw new Error(action === 'optimize' && gameState.optimizationCount >= GAME_CONFIG.actions.optimize.maxPerPath ? 'This content path has already been optimized twice.' : 'There isn’t enough budget for that action.');
   const result = previewPrototypeOperation(action, amount, pivotKey);
   gameState.budget -= result.cost;
   gameState.totalSpent += result.cost;
@@ -111,32 +106,7 @@ export function advanceRound() {
   return true;
 }
 
-export function calculateFundingEfficiency() {
-  // No spending is displayed as “No spend”, never Infinity or a fictitious score.
-  return gameState.totalSpent > 0 ? gameState.totalViews / gameState.totalSpent : null;
-}
-
-export function getPrototypeWrapped() {
-  const lanes = Object.entries(GAME_CONFIG.content).map(([key, content]) => {
-    const posts = gameState.campaignHistory.filter(post => post.content === key);
-    return { key, name: content.name, average: posts.length ? posts.reduce((sum, post) => sum + post.views, 0) / posts.length : 0, count: posts.length };
-  }).filter(lane => lane.count).sort((a, b) => b.average - a.average);
-  return {
-    conversion: gameState.totalViews ? gameState.followers / gameState.totalViews : 0,
-    efficiency: calculateFundingEfficiency(),
-    bestLane: lanes[0] ?? null,
-    persona: GAME_CONFIG.prototype.persona,
-    // Strengths are intentionally illustrative until the V1 score engine ships.
-    strengths: ['Finding your lane', 'Making thoughtful choices'],
-  };
-}
-
-// PHASE 2 INTEGRATION POINTS. Explicit pending results prevent silent fake logic.
-const pending = name => ({ implemented: false, phase: 2, function: name });
 export const calculatePerformance = () => pending('calculatePerformance');
 export const calculatePromotion = () => pending('calculatePromotion');
 export const applyOptimization = () => pending('applyOptimization');
 export const pivotContent = () => pending('pivotContent');
-export const checkBrandDeal = () => pending('checkBrandDeal');
-export const checkBacklash = () => pending('checkBacklash');
-export const calculateCreatorPersona = () => pending('calculateCreatorPersona');
