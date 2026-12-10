@@ -1,0 +1,35 @@
+@font-face { font-family: 'Creator Pixel'; src: url('../assets/ui/creator-pixel.ttf') format('truetype'); font-display: swap; }
+:root {
+  --navy: #30466f;
+  --sky: #7198c7;
+  --grass: #65a866;
+  --forest: #376f56;
+  --cream: #fff0cf;
+  --paper: #f6dfb7;
+  --wood: #9a6038;
+  --wood-dark: #523426;
+  --pink: #e86f91;
+  --yellow: #efbd55;
+  --green: #65ae78;
+  --blue: #5e8fc9;
+  --purple: #8267aa;
+  --ink: #342b32;
+  --muted: #746b67;
+  --positive: #376f56;
+  --warning: #dda546;
+  --danger: #b23e53;
+  --page: #f8f3e5;
+  --white: #fffaf0;
+  --border: 3px solid var(--wood-dark);
+  --shadow: 5px 5px 0 var(--wood-dark);
+  --shadow-small: 3px 3px 0 var(--wood-dark);
+  --font-pixel: 'Creator Pixel', 'Courier New', monospace;
+  --font-body: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --content-width: 1240px;
+}

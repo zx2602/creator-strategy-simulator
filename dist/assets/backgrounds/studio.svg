@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 200" shape-rendering="crispEdges">
+ <defs>
+  <pattern id="wall" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#acc8b2"/><path d="M2 3h1v1H2zm7 6h1v1H9z" fill="#9dbba7"/></pattern>
+  <pattern id="floor" width="44" height="15" patternUnits="userSpaceOnUse"><rect width="44" height="15" fill="#dba776"/><path d="M0 14h44v1H0zM21 0h1v14h-1zM3 5h8v1H3zm25 5h10v1H28z" fill="#c38c61"/><path d="M0 0h44v1H0z" fill="#edbd8d"/></pattern>
+  <pattern id="curtain" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#f3dba4"/><rect width="2" height="8" fill="#dfbc7d"/></pattern>
+ </defs>
+ <rect width="180" height="200" fill="url(#wall)"/>
+ <path d="M0 0h180v5H0z" fill="#6d9d91"/>
+ <!-- A high apartment window: original city, clouds and distant hills. -->
+ <path fill="#52746a" d="M10 13h119v91H10z"/><path fill="#f7e9c2" d="M12 13h115v87H12z"/>
+ <path fill="#83b8bd" d="M16 17h107v79H16z"/>
+ <path fill="#a7ced0" d="M16 39h107v57H16z"/><path fill="#c0dcce" d="M16 58h107v38H16z"/>
+ <path fill="#f8efd5" d="M22 28h5v-4h14v4h8v5H22zm59 15h7v-4h19v4h9v5H81zM53 20h3v-3h10v3h6v3H53z"/>
+ <path fill="#f0d37e" d="M94 21h13v13H94z"/><path fill="#f9e6a4" d="M97 18h7v19h-7zM91 24h19v7H91z"/>
+ <path fill="#84aca1" d="M16 73h7v-4h13v6h9v-8h10v-5h8v8h15v-5h12v6h10v-5h11v7h12v23H16z"/>
+ <path fill="#8d8f9b" d="M17 66h21v30H17z"/><path fill="#7f8291" d="M20 62h15v4H20z"/>
+ <path fill="#c0b5a8" d="M41 76h23v20H41z"/><path fill="#a68a8c" d="M43 72h19v4H43z"/>
+ <path fill="#9d9caf" d="M68 57h23v39H68z"/><path fill="#777e92" d="M72 52h15v5H72z"/>
+ <path fill="#cca7a0" d="M95 70h22v26H95z"/><path fill="#aa8786" d="M97 66h18v4H97z"/>
+ <g fill="#f5dfb3"><path d="M22 70h4v5h-4zm8 0h4v5h-4zm-8 10h4v5h-4zm8 0h4v5h-4zm-8 10h4v5h-4zm8 0h4v5h-4zM46 80h4v5h-4zm8 0h4v5h-4zm-8 9h4v5h-4zm8 0h4v5h-4zM73 62h4v5h-4zm8 0h4v5h-4zm-8 10h4v5h-4zm8 0h4v5h-4zm-8 10h4v5h-4zm8 0h4v5h-4zM100 76h4v5h-4zm8 0h4v5h-4zm-8 10h4v5h-4zm8 0h4v5h-4z"/></g>
+ <path fill="#52746a" d="M15 57h109v3H15zM67 17h4v80h-4z"/>
+ <path fill="#f3e5bf" d="M13 96h114v5H13z"/><path fill="#688a76" d="M10 101h120v3H10z"/>
+ <!-- Tied linen curtains. -->
+ <path fill="#6c5748" d="M7 10h125v3H7z"/>
+ <path fill="url(#curtain)" d="M9 13h16v22h-2v19h-3v20h-2v24H9zm106 0h16v85h-9V74h-2V54h-3V35h-2z"/>
+ <path fill="#c69262" d="M9 69h11v4H9zm111 0h11v4h-11z"/>
+ <!-- Wall details, shelf, books and trailing plant. -->
+ <path fill="#718d70" d="M137 41h31v2h-31zM143 71h29v3h-29z"/>
+ <path fill="#684c39" d="M137 38h31v3h-31zM140 68h32v4h-32z"/>
+ <path fill="#e8d8b0" d="M142 22h17v16h-17z"/><path fill="#836b58" d="M143 23h15v14h-15z"/><path fill="#f4cf91" d="M145 25h11v10h-11z"/>
+ <path fill="#d27c7b" d="M148 27h5v2h2v3h-9v-3h2z"/>
+ <path fill="#d78f75" d="M145 57h8v11h-8z"/><path fill="#748f9a" d="M154 53h5v15h-5z"/><path fill="#f1cb7b" d="M160 55h6v13h-6z"/>
+ <path fill="#eac994" d="M145 59h8v1h-8zm15-1h6v1h-6z"/>
+ <path fill="#467c5b" d="M166 63h7v4h-7zm1 9h4v7h4v8h-3v-5h-4zm-1 13h5v4h-5z"/>
+ <!-- Floor and soft patterned rug. -->
+ <path fill="#638e76" d="M0 137h180v7H0z"/><path fill="#527762" d="M0 141h180v3H0z"/>
+ <path fill="url(#floor)" d="M0 144h180v56H0z"/>
+ <path fill="#ba806d" d="M24 161h130v28H24z"/><path fill="#e8bb8c" d="M28 164h122v21H28z"/><path fill="#d99d82" d="M32 167h114v15H32z"/>
+ <path fill="#f5d8aa" d="M38 171h5v5h-5zm14 0h5v5h-5zm14 0h5v5h-5zm14 0h5v5h-5zm14 0h5v5h-5zm14 0h5v5h-5zm14 0h5v5h-5zm14 0h5v5h-5z"/>
+ <!-- Desk, drawer and little studio equipment. -->
+ <path fill="#694838" d="M23 119h134v8H23zM28 127h7v42h-7zm115 0h7v42h-7z"/>
+ <path fill="#bd8455" d="M26 116h128v6H26z"/><path fill="#edb783" d="M26 116h128v2H26z"/>
+ <path fill="#8d5d40" d="M121 128h21v28h-21z"/><path fill="#bd8455" d="M123 130h17v10h-17zm0 13h17v10h-17z"/><path fill="#674638" d="M129 134h5v2h-5zm0 13h5v2h-5z"/>
+ <!-- Monitor and content editor, with a tiny original portrait. -->
+ <path fill="#4b423e" d="M67 80h51v33H67z"/><path fill="#d6c4a3" d="M69 82h47v28H69z"/><path fill="#354f67" d="M72 85h41v22H72z"/>
+ <path fill="#e5a7a4" d="M75 88h16v16H75z"/><path fill="#7e5750" d="M80 90h6v7h-6z"/><path fill="#f4c496" d="M80 93h6v6h-6z"/><path fill="#f3d8b1" d="M77 99h12v5H77z"/>
+ <path fill="#8abbb0" d="M95 88h14v2H95zM95 93h10v1H95zM95 97h13v1H95z"/><path fill="#e5bc6e" d="M95 102h14v2H95z"/>
+ <path fill="#635347" d="M88 113h8v4h-8zM82 117h21v2H82z"/>
+ <path fill="#67594e" d="M67 122h34v3H67z"/><path fill="#e8d7b2" d="M69 120h30v3H69z"/><path fill="#afa28d" d="M72 121h2v1h-2zm5 0h2v1h-2zm5 0h2v1h-2zm5 0h2v1h-2zm5 0h2v1h-2z"/>
+ <path fill="#ead8b0" d="M106 120h5v4h-5z"/>
+ <!-- Adjustable lamp. -->
+ <path fill="#4f6458" d="M38 113h17v4H38zM44 97h3v16h-3zM45 94l11-15 3 2-11 16z"/>
+ <path fill="#e3b75a" d="M51 76h12v4h4v7H47v-7h4z"/><path fill="#ffe3a1" d="M49 85h16v2H49z"/>
+ <!-- Notes and a ceramic cup. -->
+ <path fill="#f2dfb2" d="M44 118h17v3H44z"/><path fill="#b6a78e" d="M48 119h9v1h-9z"/>
+ <path fill="#bd6d76" d="M119 106h9v10h-9zm9 2h4v6h-4z"/><path fill="#efd3ad" d="M120 106h7v2h-7zm8 4h2v2h-2z"/>
+ <path fill="#d5e4c7" d="M121 100h1v4h-1zm4-3h1v6h-1z"/>
+ <!-- Camera and tripod. -->
+ <path fill="#464444" d="M140 90h17v12h-17zM145 87h7v3h-7z"/><path fill="#879797" d="M145 93h7v7h-7z"/><path fill="#263e4c" d="M147 95h3v3h-3z"/>
+ <path fill="#4d4c43" d="M147 102h3v12h-3zM145 112h3v24h-3zm5 0h3v24h-3z"/>
+ <path fill="#e8c27e" d="M154 92h2v2h-2z"/>
+ <!-- Rolling chair. -->
+ <path fill="#4b544b" d="M73 124h30v26H73z"/><path fill="#e59589" d="M76 125h24v21H76z"/><path fill="#ca7d78" d="M79 128h18v14H79z"/>
+ <path fill="#4b544b" d="M69 147h38v7H69zM86 154h5v15h-5zM74 168h29v4H74zM72 172h6v4h-6zm27 0h6v4h-6z"/><path fill="#e5a391" d="M72 146h32v5H72z"/>
+ <!-- Plants, stacked books, sleeping studio cat. -->
+ <path fill="#9e7151" d="M4 136h17v18H4z"/><path fill="#ca9370" d="M2 133h21v6H2z"/><path fill="#447a59" d="M10 107h4v27h-4zM3 110h5v14H3zm12 7h5v12h-5zM0 106h5v9H0zm16 5h5v9h-5z"/><path fill="#6c9f62" d="M7 100h7v15H7zm7 15h5v6h-5zM1 109h3v12H1z"/>
+ <path fill="#7a91a4" d="M158 153h20v5h-20z"/><path fill="#f0cf8b" d="M160 148h18v5h-18z"/><path fill="#b1787d" d="M158 143h18v5h-18z"/>
+ <path fill="#687662" d="M148 165h27v7h-27z"/><path fill="#c18760" d="M152 161h14v8h-14zm12-4h7v12h-7z"/><path fill="#c18760" d="M164 153h3v5h-3zm6 0h3v5h-3z"/><path fill="#e2b07b" d="M154 163h10v4h-10z"/><path fill="#604b40" d="M165 161h2v1h-2zm5 0h2v1h-2z"/>
+ <!-- Pixel dust and cozy light, without blurred effects. -->
+ <path fill="#f5e4b8" d="M27 54h1v3h-1zm-1 1h3v1h-3zM133 109h1v3h-1zm-1 1h3v1h-3zM35 163h1v3h-1zm-1 1h3v1h-3z"/>
+</svg>
