@@ -2,7 +2,7 @@
 
 An original pixel-style browser life simulator built with HTML, CSS, and JavaScript. Choose a creator, read a changing fictional market, publish content, and decide whether to Promote, Optimize, Pivot, or Hold across three rounds. Creator Wrapped records the resulting career.
 
-Team source: [zx2602/creator-strategy-simulator](https://github.com/zx2602/creator-strategy-simulator) (private repository).
+Team source: [zx2602/creator-strategy-simulator](https://github.com/zx2602/creator-strategy-simulator).
 
 **This is the Phase 1 prototype and verified team-development baseline, not the completed V1 game.** All market data and probabilities are fictional; this does not reproduce TikTok or predict creator success. No framework, package installation, external font service, or third-party asset is required.
 
