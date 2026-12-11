@@ -1,32 +1,54 @@
 import { GAME_CONFIG } from '../../config.js';
-import { publishPrototypeContent, applyPrototypeOperation } from './logic.js';
+import { gameState } from '../../state.js';
+import { publishContent, previewOperation, commitOperation, canOperate } from './logic.js';
 import { renderOperationDialog, showOperationResult } from './view.js';
 
-export function createOperationsController({ navigate, renderScreen }) {
+export function createOperationsController({ navigate, renderScreen, rng = Math.random }) {
   // Unconfirmed modal input only. No duplicate player state lives here.
   let pendingOperation = null;
+  function refreshPreview() {
+    const pending = pendingOperation;
+    pending.preview = null;
+    if (canOperate(pending.action, pending.amount) && (pending.action !== 'pivot' || pending.pivotKey)) {
+      pending.preview = previewOperation(pending.action, pending.amount, pending.pivotKey, { rng });
+    }
+  }
   return {
     clearPending: () => { pendingOperation = null; },
     actions: {
-      publish: () => { publishPrototypeContent(); navigate('performance'); },
+      publish: () => {
+        if (gameState.currentPerformance?.round === gameState.currentRound) return;
+        publishContent({ rng });
+        navigate('performance');
+      },
       'to-operation': () => navigate('operation'),
       operation: target => {
         pendingOperation = { action: target.dataset.key, amount: GAME_CONFIG.actions.promote.tiers[0].cost, pivotKey: null };
+        refreshPreview();
         renderOperationDialog(pendingOperation.action, pendingOperation);
       },
       'select-promotion': target => {
-        pendingOperation.amount = Number(target.dataset.amount);
+        if (pendingOperation?.action !== 'promote') return;
+        const amount = Number(target.dataset.amount);
+        if (pendingOperation.amount !== amount) {
+          pendingOperation.amount = amount;
+          refreshPreview();
+        }
         renderOperationDialog('promote', pendingOperation);
         document.querySelector(`[data-action="select-promotion"][data-amount="${pendingOperation.amount}"]`)?.focus();
       },
       'select-pivot': target => {
-        pendingOperation.pivotKey = target.dataset.key;
+        if (pendingOperation?.action !== 'pivot') return;
+        if (pendingOperation.pivotKey !== target.dataset.key) {
+          pendingOperation.pivotKey = target.dataset.key;
+          refreshPreview();
+        }
         renderOperationDialog('pivot', pendingOperation);
         document.querySelector(`[data-action="select-pivot"][data-key="${pendingOperation.pivotKey}"]`)?.focus();
       },
       'confirm-operation': () => {
-        if (!pendingOperation) return;
-        const result = applyPrototypeOperation(pendingOperation.action, pendingOperation.amount, pendingOperation.pivotKey);
+        if (!pendingOperation?.preview) return;
+        const result = commitOperation(pendingOperation.preview);
         pendingOperation = null;
         renderScreen({ focus: false });
         showOperationResult(result);
