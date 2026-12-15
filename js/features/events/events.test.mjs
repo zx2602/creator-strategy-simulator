@@ -295,3 +295,18 @@ test('controller double clicks cannot duplicate payments or skip the second even
   controller.actions['event-continue']();
   assert.equal(completions, 2); assert.equal(gameState.brandRevenue, 0);
 }));
+
+test('GAME_CONFIG.events is the single event balance source', () => {
+  const events = GAME_CONFIG.events;
+  assert.equal(events.rulesVersion, 'events-v1');
+  assert.deepEqual([...events.limitsByRound], [1, 1, 2]);
+  assert.equal(events.limitsByRound.length, GAME_CONFIG.rounds);
+  for (const legacy of ['maxPerGame', 'friendlyThreshold', 'friendlySentiment', 'otherSentiment']) {
+    assert.equal(Object.hasOwn(events.brand, legacy), false, legacy);
+    assert.equal(Object.hasOwn(events.backlash, legacy), false, legacy);
+  }
+  const fits = Object.values(events.brand.fits);
+  assert.equal(Math.round(fits.reduce((sum, fit) => sum + fit.weight, 0) * 100), 100);
+  assert.deepEqual(fits.map(fit => fit.brandRisk), [0.05, 0.15, 0.30]);
+  assert.deepEqual(fits.map(fit => fit.sentiment), [4, 0, -4]);
+});

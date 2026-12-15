@@ -2,7 +2,10 @@ import { GAME_CONFIG } from '../../config.js';
 import { gameState } from '../../state.js';
 import { clamp } from '../../shared/logic.js';
 import { calculateFollowers, generateOrganicViews, classifyPerformanceTier } from '../operations/logic.js';
-import { EVENT_RULES, BRANDS, brandFit } from './rules.js';
+import { BRANDS, brandFit } from './rules.js';
+
+const EVENT_RULES = GAME_CONFIG.events;
+const FITS = EVENT_RULES.brand.fits;
 
 const tierAt = (tiers, views) => tiers.findLast(tier => views >= tier.minViews) ?? tiers[0];
 const fingerprint = () => JSON.stringify(gameState);
@@ -56,9 +59,9 @@ export function getBacklashEligibility(state = gameState) {
   // offer or today's newly accepted one. Each deal can be cited at most once.
   const brandEvent = state.eventHistory.findLast(event => event.type === 'brand'
     && event.response === 'accept' && event.round < state.currentRound
-    && Object.hasOwn(EVENT_RULES.fits, event.fit)
+    && Object.hasOwn(FITS, event.fit)
     && !state.eventHistory.some(other => other.sourceEventId === event.id));
-  const brandChance = brandEvent ? EVENT_RULES.fits[brandEvent.fit].brandRisk : 0;
+  const brandChance = brandEvent ? FITS[brandEvent.fit].brandRisk : 0;
   return { eligible: contentChance > 0 || brandChance > 0, contentChance, brandChance, brandEvent: brandEvent ?? null };
 }
 
@@ -66,15 +69,15 @@ function createBrandEvent(state, rng, round) {
   const eligibility = getBrandEligibility(state);
   if (!eligibility.eligible) return null;
   const draw = random(rng);
-  const high = EVENT_RULES.fits.high.weight;
-  const fit = draw < high ? 'high' : draw < high + EVENT_RULES.fits.medium.weight ? 'medium' : 'low';
+  const high = FITS.high.weight;
+  const fit = draw < high ? 'high' : draw < high + FITS.medium.weight ? 'medium' : 'low';
   const lane = state.currentPerformance.content;
   const pool = BRANDS.filter(brand => brandFit(brand, lane) === fit);
   const unseen = pool.filter(brand => !state.eventHistory.some(event => event.brandId === brand.id && event.type === 'brand'));
   const brand = pick(unseen.length ? unseen : pool, rng);
   return Object.freeze({ id: `r${round}-brand`, type: 'brand', round, content: lane, brandId: brand.id,
     brandName: brand.name, description: brand.description, fit,
-    offer: Math.round(eligibility.offer * EVENT_RULES.fits[fit].payMultiplier / 10) * 10,
+    offer: Math.round(eligibility.offer * FITS[fit].payMultiplier / 10) * 10,
     chance: eligibility.chance, totalViewsAtOffer: state.totalViews });
 }
 
@@ -166,7 +169,7 @@ export function createEventSession({ rng = Math.random } = {}) {
         if (response === 'accept') {
           effects.budget = effects.brandRevenue = event.offer;
           effects.brandDeals = 1;
-          desiredSentiment = EVENT_RULES.fits[event.fit].sentiment;
+          desiredSentiment = FITS[event.fit].sentiment;
         } else desiredSentiment = GAME_CONFIG.events.brand.rejectSentiment;
       } else {
         const rule = GAME_CONFIG.events.backlash.responses[response];
@@ -184,7 +187,7 @@ export function createEventSession({ rng = Math.random } = {}) {
       draft.currentPerformance.views += effects.views;
       draft.currentPerformance.followers += effects.followers;
       Object.assign(draft.campaignHistory.at(-1), draft.currentPerformance);
-      const record = { ...event, response, effects: { ...effects }, rulesVersion: EVENT_RULES.version };
+      const record = { ...event, response, effects: { ...effects }, rulesVersion: EVENT_RULES.rulesVersion };
       draft.eventHistory.push(record);
       assertAccounting(draft);
       Object.assign(gameState, draft);

@@ -1,7 +1,6 @@
 import { GAME_CONFIG } from '../../config.js';
 import { icon, button, money, number, escapeHTML } from '../../shared/ui.js';
 import { showModal } from '../../shared/modal.js';
-import { EVENT_RULES } from './rules.js';
 
 export function previewEvent(type) {
   const brand = type === 'brand';
@@ -13,7 +12,7 @@ export function renderEvent(event) {
   const title = brand ? 'You’ve got brand mail!' : 'The comments are heating up.';
   let body;
   if (brand) {
-    const fit = EVENT_RULES.fits[event.fit];
+    const fit = GAME_CONFIG.events.brand.fits[event.fit];
     body = `<p><strong>${escapeHTML(event.brandName)}</strong> would like to sponsor your next post.</p>
       <p>${escapeHTML(event.description)}</p>
       <div class="event-offer"><span>YOUR OFFER</span><strong>${money(event.offer)}</strong></div>
