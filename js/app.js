@@ -3,7 +3,8 @@ import { gameState, resetGame } from './state.js';
 import { advanceRound } from './features/operations/logic.js';
 import { createCreatorMarketActions } from './features/creator-market/controller.js';
 import { createOperationsController } from './features/operations/controller.js';
-import { createEventActions } from './features/events/controller.js';
+import { createEventActions, createEventsController } from './features/events/controller.js';
+import { applyNextRoundPenalty } from './features/events/logic.js';
 import { createWrappedActions } from './features/wrapped/controller.js';
 import { renderScreen } from './shared/render.js';
 import { hideModal, showFeedback } from './shared/modal.js';
@@ -24,10 +25,13 @@ function refreshSelection(action, key) {
   document.querySelector(`[data-action="${action}"][data-key="${key}"]`)?.focus({ preventScroll: true });
 }
 
-const operations = createOperationsController({ navigate, renderScreen });
+const operations = createOperationsController({ navigate, renderScreen, afterPublish: () => applyNextRoundPenalty() });
+// Event checkpoint runs after the operation result is acknowledged, before the round advances.
+const events = createEventsController({ renderScreen, onComplete: () => navigate(advanceRound() ? 'trends' : 'wrapped') });
 function restart(phase) {
   resetGame();
   operations.clearPending();
+  events.reset();
   navigate(phase);
 }
 
@@ -36,10 +40,11 @@ const actions = {
   ...createCreatorMarketActions({ navigate, refreshSelection }),
   ...operations.actions,
   ...createEventActions(),
+  ...events.actions,
   ...createWrappedActions({ restart }),
   guide: showGuide,
   'close-modal': () => { hideModal(); operations.clearPending(); },
-  'next-round': () => { hideModal(); navigate(advanceRound() ? 'trends' : 'wrapped'); },
+  'next-round': () => events.start(),
   'restart-from-dialog': () => { hideModal(); restart('start'); },
 };
 

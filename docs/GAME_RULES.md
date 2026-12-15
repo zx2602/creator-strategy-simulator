@@ -194,7 +194,7 @@ For the controversy signal, backlash happened = 100; no backlash = 0.
 | Business Mastermind / 商业鬼才 | C ×40% + E ×30% + B ×30% |
 | Sustainable Creator / 稳健经营 | CR ×35% + S ×35% + B ×30% |
 
-Choose the highest score, not a single views threshold. Tie behavior is not currently specified or implemented; agree it before adding scoring.
+Do not pick the highest raw score: the four formulas run at different levels, so Sustainable Creator would win about 80% of random games. Instead subtract each persona's baseline (its typical score, the median over 3,000 random careers) and choose the persona with the largest lead. Baselines live in `GAME_CONFIG.wrapped.personaBaselines`: Viral 51, Controversy 30, Business 55, Sustainable 76. With these, random careers end about 26% Viral, 22% Controversy, 25% Business and 26% Sustainable. Re-measure the baselines whenever normalization, weights or game balance change. A tie goes to the earlier persona in this table's order.
 
 ## Active Phase 1 exceptions
 

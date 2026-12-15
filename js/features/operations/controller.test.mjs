@@ -232,11 +232,14 @@ test('actual app click/cancel handlers complete three rounds and navigate to exi
       assert.equal(gameState.currentRound, index + 1);
       assert.match(dialog(), /data-action="next-round"/);
       click('next-round');
+      // Integration: the Events checkpoint may open dialogs before the round advances.
+      for (let step = 0; step < 6 && /data-action="event-/.test(dialog()); step++) {
+        click(dialog().match(/data-action="(event-[a-z]+)"/)[1]); accounting();
+      }
     }
     assert.equal(gameState.phase, 'wrapped');
     assert.match(nodes['#main'].innerHTML, /Creator Wrapped/);
-    assert.equal(gameState.budget, 330);
-    assert.equal(gameState.eventHistory.length, 0);
+    assert.equal(gameState.budget, 330 + gameState.brandRevenue);
     assert.equal(gameState.campaignHistory.length, 4);
     assert.equal(nodes['#toast'].textContent, undefined, 'App must not report an interaction error.');
   } finally { Math.random = previousRandom; }

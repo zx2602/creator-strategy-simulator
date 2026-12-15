@@ -73,11 +73,12 @@ assert.equal(canOperate('hold'), true);
 
 // Phase 2 endpoints are explicit stubs, and cannot secretly change stats.
 const preEvents = JSON.stringify(gameState);
-for (const fn of [checkBrandDeal, checkBacklash, calculateCreatorPersona]) assert.equal(fn().implemented, false);
+for (const fn of [checkBrandDeal, checkBacklash]) assert.equal(fn().implemented, false);
+assert.ok(Object.hasOwn(GAME_CONFIG.wrapped.personas, calculateCreatorPersona().key));
 assert.equal(JSON.stringify(gameState), preEvents);
 assert.ok(Object.isFrozen(GAME_CONFIG.creators.knowledge.fit));
 resetGame();
 assert.equal(gameState, stateReference);
 assert.equal(gameState.budget, 500);
 assert.equal(gameState.campaignHistory.length, 0);
-console.log('Smoke checks passed: three creator careers, all actions, accounting, reset, optimization limits, affordability, duplicate actions, and pending event/persona stubs.');
+console.log('Smoke checks passed: three creator careers, all actions, accounting, reset, optimization limits, affordability, duplicate actions, legacy event stubs, and persona scoring.');
