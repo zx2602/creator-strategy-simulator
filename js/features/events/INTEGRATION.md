@@ -14,7 +14,7 @@ No shared state fields, configuration, app wiring, or other owners' files change
   Reaching the threshold does not guarantee an offer.
 - Round 1 checks brands only; round 2 checks both types but displays at most one;
   round 3 can display two, at most one of each type. Types can recur across rounds.
-  This deliberately differs from shared V1 `maxPerGame: 1` and needs team review.
+  Adopted as Events V1 (Dec 2026); it replaced the old `maxPerGame: 1` caps.
 - If both types trigger in round 2, select one with equal probability. Carry the
   other type/source to round 3 without rerolling its occurrence. Revalidate its
   eligibility and generate the offer using the current lane and totals; do not
@@ -30,7 +30,7 @@ No shared state fields, configuration, app wiring, or other owners' files change
   changes +4 / 0 / -4. Round payouts to the nearest $10. Decline gives +2 sentiment.
   Prefer unseen brands within the drawn fit pool; reuse only if that pool is
   exhausted. This preserves fit probabilities even when few brands remain.
-- **Provisional values for review:** sponsored backlash probabilities are
+- Sponsored backlash probabilities (adopted as Events V1) are
   5 / 15 / 30 percent by the fit captured at acceptance. They are independent
   of today's exposure, since they refer to that earlier sponsorship.
 - Existing fight / ignore / apologize sentiment effects remain -8 / -4 / +8.
@@ -40,9 +40,11 @@ No shared state fields, configuration, app wiring, or other owners' files change
 - Apology sets a -6 next-round score penalty. Final-round apologies have no
   nonexistent future penalty, and the UI explicitly says so.
 
-`rules.js` holds the branch proposal so it can be reviewed independently. On
-approval, move these constants into GAME_CONFIG with its owner, replacing the
-old occurrence limits. Do not leave competing active balance definitions.
+These rules were approved as Events V1 (Dec 2026). Every balance value above now
+lives in `GAME_CONFIG.events` (`limitsByRound`, `backlashFromRound`,
+`brand.fits`, `rulesVersion: 'events-v1'`). The old `maxPerGame` caps and the
+friendliness ≥75 sentiment rule were removed. `rules.js` keeps only the brand
+catalogue and `brandFit`.
 
 ## Integration API for Person 4
 
