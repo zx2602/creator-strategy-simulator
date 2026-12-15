@@ -3,7 +3,7 @@ import { gameState } from '../../state.js';
 import { publishContent, previewOperation, commitOperation, canOperate } from './logic.js';
 import { renderOperationDialog, showOperationResult } from './view.js';
 
-export function createOperationsController({ navigate, renderScreen, rng = Math.random }) {
+export function createOperationsController({ navigate, renderScreen, rng = Math.random, afterPublish = () => {} }) {
   // Unconfirmed modal input only. No duplicate player state lives here.
   let pendingOperation = null;
   function refreshPreview() {
@@ -19,6 +19,8 @@ export function createOperationsController({ navigate, renderScreen, rng = Math.
       publish: () => {
         if (gameState.currentPerformance?.round === gameState.currentRound) return;
         publishContent({ rng });
+        // Integration hook (e.g. the Events next-round penalty) before the result is shown.
+        afterPublish();
         navigate('performance');
       },
       'to-operation': () => navigate('operation'),
