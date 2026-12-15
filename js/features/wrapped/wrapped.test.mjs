@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { GAME_CONFIG } from '../../config.js';
 import { gameState, resetGame } from '../../state.js';
 import { calculatePersonaScores, calculateCreatorPersona, calculateOperatingStrengths, findBestContentLane, getWrappedSummary } from './logic.js';
 
@@ -32,6 +33,18 @@ test('each of the four personas is reachable', () => {
   assert.equal(calculateCreatorPersona().key, 'business');
   career({ posts: [post(1, 'study', 20000, 500, 70)], spent: 0, sentiment: 85 });
   assert.equal(calculateCreatorPersona().key, 'sustainable');
+});
+
+test('the ending is the largest lead over its baseline, not the highest raw score', () => {
+  // A plain, careful career: Sustainable has the highest raw score but only a typical one.
+  career({ posts: [post(1, 'study', 40000, 700, 70), post(2, 'study', 40000, 700, 70)], spent: 100, sentiment: 72 });
+  const scores = calculatePersonaScores();
+  const top = scores.reduce((best, entry) => entry.score > best.score ? entry : best);
+  const leader = scores.reduce((best, entry) => entry.lead > best.lead ? entry : best);
+  assert.equal(top.key, 'sustainable');
+  assert.notEqual(leader.key, 'sustainable');
+  assert.equal(calculateCreatorPersona().key, leader.key);
+  for (const entry of scores) assert.equal(entry.lead, Math.round((entry.score - GAME_CONFIG.wrapped.personaBaselines[entry.key]) * 100) / 100);
 });
 
 test('no-spend careers never produce Infinity or NaN', () => {

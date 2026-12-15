@@ -80,14 +80,15 @@ export function calculatePersonaScores(state = gameState) {
     key, name: GAME_CONFIG.wrapped.personas[key].name,
     // Rounded to 0.01 so floating-point noise never decides a tie.
     score: Math.round(Object.entries(weights).reduce((sum, [metric, weight]) => sum + metrics[metric] * weight, 0) * 100) / 100,
-  }));
+  })).map(entry => ({ ...entry, lead: Math.round((entry.score - (GAME_CONFIG.wrapped.personaBaselines?.[entry.key] ?? 0)) * 100) / 100 }));
 }
 
 // Highest score wins. Exact ties go to the earlier persona in personaWeights.
 export function calculateCreatorPersona(state = gameState) {
   const scores = calculatePersonaScores(state);
-  const winner = scores.reduce((best, entry) => entry.score > best.score ? entry : best);
-  return { key: winner.key, score: winner.score, ...GAME_CONFIG.wrapped.personas[winner.key], scores };
+  // Highest lead over its baseline wins; a tie goes to the earlier persona in config order.
+  const winner = scores.reduce((best, entry) => entry.lead > best.lead ? entry : best);
+  return { key: winner.key, score: winner.score, lead: winner.lead, ...GAME_CONFIG.wrapped.personas[winner.key], scores };
 }
 
 export function getWrappedSummary(state = gameState) {
