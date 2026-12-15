@@ -109,9 +109,13 @@ Cost $30. Stop the old video's growth, keep its earned totals, choose another ca
 
 Cost $0. Additional views = Base Views ×0.35. No added optimization bonus. Follower modifier ×1.00; action risk ×0.70. Preserve budget for later choices.
 
+## Event limits (Events V1)
+
+Events are checked after each round's operating move. Round 1 can show at most 1 event (brand offers only). Round 2 can show at most 1 (brand or backlash). Round 3 can show at most 2, one of each type. Brand deals and backlash can recur across rounds. If two events trigger in round 2, one is shown and the other carries to round 3. All event balance values live in `GAME_CONFIG.events`; see `js/features/events/INTEGRATION.md` for the detailed flow.
+
 ## Brand Deal
 
-At most 1 occurrence per game. Base probabilities and offers use total career views:
+Base probabilities and offers use total career views:
 
 | Total views: lower bound | Base probability | Offer |
 | --- | --- | --- |
@@ -126,11 +130,19 @@ Final chance = Base chance × Creator Brand Appeal
   × Content Brand Friendliness / 80
 ```
 
-Accept: add the offer to budget and brand revenue; add one brand deal. Sentiment +4 when brand friendliness ≥75; otherwise -4. Reject: no payment; sentiment +2.
+Each offer draws how well the brand fits the current content lane:
+
+| Fit | Chance | Offer × | Sentiment on accept | Later sponsored-backlash chance |
+| --- | --- | --- | --- | --- |
+| Natural fit | 60% | ×1.00 | +4 | 5% |
+| Some overlap | 25% | ×1.15 | 0 | 15% |
+| Questionable fit | 15% | ×1.35 | -4 | 30% |
+
+Accept: add the offer (rounded to $10) to budget and brand revenue; add one brand deal; sentiment changes by the fit. Reject: no payment; sentiment +2.
 
 ## Hater Backlash
 
-At most 1 occurrence per game. Exposure factors use the relevant video's views:
+Backlash can happen from round 2. Content backlash uses the current post's views for its exposure factor:
 
 | Post views: lower bound | Exposure factor |
 | --- | --- |
@@ -146,6 +158,8 @@ Chance = Content Controversy / 100 × Exposure Factor
 
 Action risk: Hold ×0.70, Optimize ×0.80, Pivot ×1.00, promotion as listed above.
 
+Sponsored backlash: an earlier accepted brand deal can cause backlash in a later round, with the chance set by that deal's fit (table above). Each deal can cause it at most once. Content and sponsored backlash share one backlash slot per round.
+
 Fight Back: current views +15%; sentiment -8. Ignore: no view bonus; sentiment -4. Apologize / Take Down: sentiment +8; next-round performance -6.
 
 ## Creator Wrapped
@@ -154,7 +168,7 @@ Report total views, followers gained, final budget, total spent, brand revenue, 
 
 Follower Conversion = Followers Gained ÷ Total Views.
 
-Funding Efficiency = Total Views ÷ Total Spent, in views per dollar. Phase 1 displays “No spend” when total spending is zero. The V1 persona treatment of that zero-spend efficiency needs an explicit team decision before scoring is implemented; do not silently introduce Infinity or a new balancing rule.
+Funding Efficiency = Total Views ÷ Total Spent, in views per dollar. Wrapped displays “No spend” when total spending is zero. For persona scoring, a no-spend career gets an efficiency score of 50 (`GAME_CONFIG.wrapped.noSpendEfficiencyScore`): never spending is neither punished nor treated as perfect spending, and Final Budget already rewards saving. Never use Infinity.
 
 Best Content Lane: compare average performance scores among the categories actually used. Do not choose an unused lane.
 
