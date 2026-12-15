@@ -72,3 +72,11 @@ test('best lane uses average performance score among used lanes', () => {
   assert.equal(lane.key, 'study'); assert.equal(lane.average, 74); assert.equal(lane.basis, 'score');
   career({ posts: [] }); assert.equal(findBestContentLane(), null);
 });
+
+test('a no-spend career scores efficiency at the agreed neutral value', () => {
+  career({ posts: [post(1, 'beauty', 30000, 300, 70)], spent: 0, revenue: 240, sentiment: 70 });
+  const neutral = GAME_CONFIG.wrapped.noSpendEfficiencyScore;
+  assert.equal(neutral, 50);
+  // business = C×.4 + E×.3 + B×.3 with C=240/300=80, B=min(740/500,1)=100.
+  assert.equal(score('business'), Math.round((80 * 0.4 + neutral * 0.3 + 100 * 0.3) * 100) / 100);
+});
