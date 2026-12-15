@@ -59,14 +59,29 @@ export const GAME_CONFIG = deepFreeze({
     pivot: { name: 'Pivot', cost: 30, firstViews: 0.75, conversionModifier: 1, risk: 1 },
     hold: { name: 'Hold', cost: 0, extraViews: 0.35, conversionModifier: 1, risk: 0.7 },
   },
+  // Events V1 (team decision, Dec 2026): the only event balance source. Person 3's
+  // events-proposal-1 values were adopted unchanged and moved here from rules.js.
   events: {
+    rulesVersion: 'events-v1',
+    // Most events shown at each checkpoint, by round. Round 1 can show a brand offer only
+    // (backlash starts in round 2); round 3 can show one of each. Brand deals and backlash
+    // can recur across rounds. Replaces the old "1 per game" caps.
+    limitsByRound: [1, 1, 2],
+    backlashFromRound: 2,
     brand: {
-      maxPerGame: 1, friendlinessDivisor: 80,
+      friendlinessDivisor: 80,
       exposureTiers: [{ minViews: 0, chance: 0, offer: 0 }, { minViews: 25000, chance: 0.15, offer: 120 }, { minViews: 50000, chance: 0.3, offer: 180 }, { minViews: 80000, chance: 0.45, offer: 240 }, { minViews: 120000, chance: 0.6, offer: 320 }],
-      friendlyThreshold: 75, friendlySentiment: 4, otherSentiment: -4, rejectSentiment: 2,
+      rejectSentiment: 2,
+      // Each offer draws how well the brand fits the current lane. Accepting changes sentiment
+      // by the fit (replaces the old friendliness>=75 rule; content brandFriendliness still sets
+      // the offer chance). brandRisk is the chance a later round brings sponsored backlash.
+      fits: {
+        high: { weight: 0.60, payMultiplier: 1, sentiment: 4, brandRisk: 0.05, label: 'Natural fit', riskLabel: 'Low' },
+        medium: { weight: 0.25, payMultiplier: 1.15, sentiment: 0, brandRisk: 0.15, label: 'Some overlap', riskLabel: 'Medium' },
+        low: { weight: 0.15, payMultiplier: 1.35, sentiment: -4, brandRisk: 0.30, label: 'Questionable fit', riskLabel: 'High' },
+      },
     },
     backlash: {
-      maxPerGame: 1,
       exposureTiers: [{ minViews: 0, factor: 0.15 }, { minViews: 10000, factor: 0.3 }, { minViews: 20000, factor: 0.5 }, { minViews: 40000, factor: 0.7 }],
       responses: { fight: { viewBonus: 0.15, sentiment: -8 }, ignore: { viewBonus: 0, sentiment: -4 }, apologize: { viewBonus: 0, sentiment: 8, nextRoundPenalty: -6 } },
     },
@@ -78,9 +93,10 @@ export const GAME_CONFIG = deepFreeze({
       viral: { views: 0.6, followers: 0.4 }, controversy: { views: 0.4, controversy: 0.3, negativeSentiment: 0.3 },
       business: { revenue: 0.4, efficiency: 0.3, budget: 0.3 }, sustainable: { conversion: 0.35, sentiment: 0.35, budget: 0.3 },
     },
-    // TEAM DECISION (GAME_RULES leaves it open): E score for a career that spent $0.
-    // 0 means efficiency was never tested; Final Budget already rewards saving.
-    noSpendEfficiencyScore: 0,
+    // TEAM DECISION (Dec 2026): E score for a career that spent $0. Halfway: never spending
+    // is neither punished (0) nor treated as perfect spending (100). Final Budget already
+    // rewards saving. Rare in play (~1% of random careers); baselines are unaffected.
+    noSpendEfficiencyScore: 50,
     // BALANCE: typical raw score of each ending (median over 3,000 random careers, Dec 2026).
     // The ending is the one this career beats by the most, so no ending wins just because
     // its formula runs high (Sustainable used to win ~80% of random games). Re-measure after
