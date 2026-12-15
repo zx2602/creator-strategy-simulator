@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Random Events Lab · Creator Life</title>
+  <link rel="icon" href="../../../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/base.css">
+  <link rel="stylesheet" href="../../../css/components.css">
+  <link rel="stylesheet" href="../../../css/screens/events.css">
+</head>
+<body>
+  <main class="event-lab">
+    <p class="eyebrow">CREATOR LIFE / PERSON 3 PLAYGROUND</p>
+    <h1>When your audience grows.</h1>
+    <p class="lab-lead">Try brand invitations and audience reactions. This independent test page uses sample careers. Brand invitations unlock at <strong>25,000 total views</strong>; crossing the threshold creates a chance, not a guaranteed offer.</p>
+    <div class="lab-grid">
+      <section class="panel lab-panel" aria-labelledby="scenario-title">
+        <h2 id="scenario-title">Choose a moment</h2>
+        <label>Scenario
+          <select id="scenario">
+            <option value="locked">Round 1 · 24,999 views · Brands locked</option>
+            <option value="brand" selected>Round 1 · 60,000 views · Brand invitation</option>
+            <option value="content">Round 2 · Content controversy · No sponsors</option>
+            <option value="sponsor">Round 2 · Backlash after a sponsorship</option>
+            <option value="late">Round 3 · A deal and a controversy</option>
+          </select>
+        </label>
+        <label>Brand fit to preview
+          <select id="fit"><option value="high">High · Natural fit</option><option value="medium">Medium · Some overlap</option><option value="low">Low · Questionable fit</option></select>
+        </label>
+        <label>Test mode
+          <select id="mode"><option value="guided">Guided · Controlled draws for this scenario</option><option value="random">Random · Use the actual event probabilities</option></select>
+        </label>
+        <div class="lab-buttons"><button class="pixel-button primary" id="run" type="button">TRY SCENARIO</button><button class="pixel-button" id="next" type="button" disabled>NEXT ROUND</button></div>
+        <p class="lab-muted">Guided mode controls random draws. It still respects the 25,000-view threshold and event limits. Later rounds use real random draws.</p>
+      </section>
+      <section class="panel lab-panel" aria-labelledby="career-title">
+        <h2 id="career-title">Your sample career</h2>
+        <div id="stats" class="lab-stats" aria-live="polite"></div>
+        <div id="status" class="lab-status" role="status">Choose a scenario to begin.</div>
+        <p id="chances" class="lab-muted"></p>
+        <p class="lab-muted">Balance proposal: Round 1–2 show at most one event. Round 3 can show two, one of each type. Sponsorship risk uses test values of 5% / 15% / 30% by fit.</p>
+      </section>
+    </div>
+    <section class="panel lab-panel" style="margin-top:24px" aria-labelledby="history-title">
+      <h2 id="history-title">Decisions & consequences</h2>
+      <ol id="event-log" class="lab-log"><li>No decisions yet.</li></ol>
+      <details><summary>Inspect event records</summary><pre id="records">[]</pre></details>
+    </section>
+    <p class="lab-muted"><a href="../../../index.html">Open the main game</a> · Automatic events are not connected to that page yet. This branch keeps the team’s shared files unchanged.</p>
+  </main>
+  <dialog id="game-dialog" class="pixel-dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="./lab.js"></script>
+</body>
+</html>
