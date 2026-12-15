@@ -81,6 +81,11 @@ export const GAME_CONFIG = deepFreeze({
     // TEAM DECISION (GAME_RULES leaves it open): E score for a career that spent $0.
     // 0 means efficiency was never tested; Final Budget already rewards saving.
     noSpendEfficiencyScore: 0,
+    // BALANCE: typical raw score of each ending (median over 3,000 random careers, Dec 2026).
+    // The ending is the one this career beats by the most, so no ending wins just because
+    // its formula runs high (Sustainable used to win ~80% of random games). Re-measure after
+    // changing normalization, weights or game balance.
+    personaBaselines: { viral: 51, controversy: 30, business: 55, sustainable: 76 },
     personas: {
       viral: { name: 'Viral Magnet', nameZh: '流量王', subtitle: 'Everyone has seen your videos.', description: 'You chased reach and the audience followed. Big numbers are your language.' },
       controversy: { name: 'Controversy Star', nameZh: '黑红顶流', subtitle: 'Love it or hate it, they’re watching.', description: 'Heated comments came with the views. You turned attention, good and bad, into a spotlight.' },
