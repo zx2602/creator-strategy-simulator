@@ -1,35 +1,38 @@
 @font-face { font-family: 'Creator Pixel'; src: url('../assets/ui/creator-pixel.ttf') format('truetype'); font-display: swap; }
+/* Two fonts only: the pixel face for headings, numbers and buttons; one sans for everything else. */
 :root {
-  --navy: #30466f;
-  --sky: #7198c7;
-  --grass: #65a866;
-  --forest: #376f56;
-  --cream: #fff0cf;
-  --paper: #f6dfb7;
-  --wood: #9a6038;
-  --wood-dark: #523426;
-  --pink: #e86f91;
-  --yellow: #efbd55;
-  --green: #65ae78;
-  --blue: #5e8fc9;
-  --purple: #8267aa;
-  --ink: #342b32;
-  --muted: #746b67;
-  --positive: #376f56;
-  --warning: #dda546;
-  --danger: #b23e53;
-  --page: #f8f3e5;
-  --white: #fffaf0;
-  --border: 3px solid var(--wood-dark);
-  --shadow: 5px 5px 0 var(--wood-dark);
-  --shadow-small: 3px 3px 0 var(--wood-dark);
+  --bg: #eceffd;
+  --bg-dot: #c9cdf2;
+  --panel: #ffffff;
+  --panel-soft: #f6f7ff;
+  --ink: #1c1a3d;
+  --muted: #59577a;
+  --line: #1c1a3d;
+  --primary: #5a3cf2;
+  --primary-dark: #3b23b8;
+  --primary-soft: #e7e2ff;
+  --accent: #ff4f8b;
+  --accent-soft: #ffe0eb;
+  --sun: #ffc83d;
+  --sun-soft: #fff1c7;
+  --up: #12a37a;
+  --up-soft: #d6f6ea;
+  --down: #e63d5c;
+  --down-soft: #ffe0e6;
+  --sky: #3e9bff;
+  --sky-soft: #ddeeff;
+  /* Lane colors (content + creators) */
+  --pink: #ff6f9f;  --pink-soft: #ffe3ee;
+  --green: #2fc28f; --green-soft: #d9f7ec;
+  --purple: #8b6cff; --purple-soft: #ebe5ff;
+  --yellow: #ffbf2e; --yellow-soft: #fff0c4;
+  --border: 3px solid var(--line);
+  --shadow: 5px 5px 0 var(--line);
+  --shadow-small: 3px 3px 0 var(--line);
   --font-pixel: 'Creator Pixel', 'Courier New', monospace;
-  --font-body: 'Trebuchet MS', 'Segoe UI', sans-serif;
-  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  --space-1: 0.5rem;
-  --space-2: 1rem;
-  --space-3: 1.5rem;
-  --space-4: 2rem;
-  --space-5: 3rem;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --content-width: 1240px;
+  /* Legacy names kept so the events lab page still renders. */
+  --navy: var(--ink); --forest: var(--primary); --cream: var(--panel-soft); --paper: var(--primary-soft);
+  --wood-dark: var(--line); --white: var(--panel); --page: var(--bg); --font-mono: var(--font-body);
 }
