@@ -73,11 +73,12 @@ js/
     modal.js               Dialog lifecycle, focus, feedback
     logic.js               Generic clamp and pending-result helper
     render.js              Integration-owned screen registry and render shell
-    shell.js               Start, progress track, field guide, restart dialog
+    shell.js               Start, 3-step day track, how-to-play cards, day card, restart dialog
+    trail.js               Display-only day-start numbers for HUD arrows and the budget trend
   features/
     creator-market/
       logic.js             Creator selection and current market access
-      view.js              Creator, Trend Brief, Content Selection presentation
+      view.js              Creator selection; market and video choice side by side (Plan screen)
       controller.js        Feature input handlers
     operations/
       logic.js             Content path, followers, performance/action demos
