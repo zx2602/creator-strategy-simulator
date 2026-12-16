@@ -20,6 +20,9 @@ const icons = {
   mail: '<path d="M1 4h22v17H1zm3 3v3h3v3h3v3h4v-3h3v-3h3V7h-3v3h-3v3h-4v-3H7V7z"/>',
   chat: '<path d="M1 2h22v16H10v3H6v3H2V2zm4 4v8h14V6zm3 2h3v3H8zm6 0h3v3h-3z"/>',
   check: '<path d="M18 3h5v5h-4v4h-4v4h-4v5H6v-5H2v-5h5v4h3v-4h4V7h4z"/>',
+  'face-happy': '<path fill-rule="evenodd" d="M6 1h12v2h3v3h2v12h-2v3h-3v2H6v-2H3v-3H1V6h2V3h3zm1 6v3h3V7zm7 0v3h3V7zM6 13v2h2v2h8v-2h2v-2h-3v2H9v-2z"/>',
+  'face-okay': '<path fill-rule="evenodd" d="M6 1h12v2h3v3h2v12h-2v3h-3v2H6v-2H3v-3H1V6h2V3h3zm1 6v3h3V7zm7 0v3h3V7zM7 15v2h10v-2z"/>',
+  'face-sad': '<path fill-rule="evenodd" d="M6 1h12v2h3v3h2v12h-2v3h-3v2H6v-2H3v-3H1V6h2V3h3zm1 6v3h3V7zm7 0v3h3V7zM8 14v2H6v2h3v-2h6v2h3v-2h-2v-2z"/>',
 };
 
 export const icon = (name, extraClass = '') => `<svg class="pixel-icon ${extraClass}" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${icons[name] ?? icons.spark}</svg>`;
@@ -35,9 +38,41 @@ export const art = (key, className = '') => `<img class="pixel-art ${className}"
 export const progress = (value, color = '', label = '') => `<div class="meter ${color}" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}"><span style="width:${value}%"></span></div>`;
 export const button = (text, action, className = 'primary', disabled = false) => `<button type="button" class="pixel-button ${className}" data-action="${action}" ${disabled ? 'disabled' : ''}>${text}</button>`;
 
-export function intro(kicker, title, description, tag = '') {
-  return `<div class="screen-intro"><div><p class="eyebrow">${kicker}</p><h1>${title}</h1><p>${description}</p></div>${tag}</div>`;
+export function intro(kicker, title, description = '', tag = '') {
+  return `<div class="screen-intro"><div><p class="eyebrow">${kicker}</p><h1>${title}</h1>${description ? `<p>${description}</p>` : ''}</div>${tag}</div>`;
 }
+
+// Change indicators: arrow + green/red + signed number. `invert` is for costs.
+export function delta(change, format = number, { suffix = '', invert = false } = {}) {
+  if (!Number.isFinite(change)) return '';
+  if (change === 0) return `<span class="delta flat">± 0${suffix}</span>`;
+  const good = invert ? change < 0 : change > 0;
+  return `<span class="delta ${good ? 'up' : 'down'}">${change > 0 ? '▲ +' : '▼ −'}${format(Math.abs(change))}${suffix}</span>`;
+}
+
+export function deltaChip(label, change, format = number, { invert = false, prefix = '' } = {}) {
+  const good = invert ? change < 0 : change > 0;
+  const tone = change === 0 ? '' : good ? 'up' : 'down';
+  const sign = change > 0 ? '▲ +' : change < 0 ? '▼ −' : '';
+  return `<div class="delta-chip ${tone}"><label>${label}</label><strong>${sign}${prefix}${format(Math.abs(change))}</strong></div>`;
+}
+
+export const moodOf = value => value >= 65 ? 'happy' : value >= 40 ? 'okay' : 'sad';
+export function mood(value, { face = true } = {}) {
+  const tone = moodOf(value);
+  return `<span class="mood">${face ? icon(`face-${tone}`, `mood-face ${tone}`) : ''}<span class="mood-bar" role="meter" aria-label="Audience sentiment" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}"><span class="${tone}" style="width:${Math.max(0, Math.min(100, value))}%"></span></span></span>`;
+}
+
+// Tiny budget trend line, drawn from day-start snapshots plus the current value.
+export function sparkline(values, label = 'Budget trend') {
+  if (values.length < 2) return '';
+  const max = Math.max(...values, 1), min = Math.min(...values, 0);
+  const span = max - min || 1;
+  const points = values.map((value, index) => [Math.round(index * 70 / (values.length - 1)), Math.round(28 - (value - min) / span * 26)]);
+  return `<svg class="sparkline" viewBox="0 0 70 30" role="img" aria-label="${label}: ${values.map(money).join(', ')}"><polyline points="${points.map(p => p.join(',')).join(' ')}"/>${points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5"/>`).join('')}</svg>`;
+}
+
+export const mark = selected => `<span class="selection-mark" aria-hidden="true">${selected ? '✓' : ''}</span>`;
 
 export function renderStat(label, value, caption = '') {
   return `<div class="stat-card"><label>${label}</label><strong>${value}</strong>${caption ? `<small>${caption}</small>` : ''}</div>`;

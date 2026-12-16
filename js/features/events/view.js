@@ -1,50 +1,51 @@
 import { GAME_CONFIG } from '../../config.js';
-import { icon, button, money, number, escapeHTML } from '../../shared/ui.js';
+import { icon, button, money, number, escapeHTML, deltaChip } from '../../shared/ui.js';
 import { showModal } from '../../shared/modal.js';
+
+const fitTone = { high: 'good', medium: 'mid', low: 'bad' };
+const riskTone = { Low: 'good', Medium: 'mid', High: 'bad' };
+
+// Offer, creator fit and public risk sit side by side at the same size.
+function brandTiles({ offer, fitKey }) {
+  const fit = GAME_CONFIG.events.brand.fits[fitKey];
+  return `<div class="deal-tiles"><div class="deal-tile good"><label>Offer</label><strong>${money(offer)}</strong><small>paid now</small></div><div class="deal-tile ${fitTone[fitKey]}"><label>Creator fit</label><strong>${fit.label.replace(' fit', '')}</strong><small>${fit.sentiment > 0 ? `+${fit.sentiment}` : fit.sentiment < 0 ? `−${Math.abs(fit.sentiment)}` : '±0'} sentiment</small></div><div class="deal-tile ${riskTone[fit.riskLabel]}"><label>Public risk</label><strong>${fit.riskLabel}</strong><small>of backlash later</small></div></div>`;
+}
 
 export function previewEvent(type) {
   const brand = type === 'brand';
-  showModal(brand ? 'You’ve got brand mail!' : 'The comments are on fire!', `<div class="dialog-hero-icon">${icon(brand ? 'mail' : 'chat')}</div><p>${brand ? 'A brand noticed your latest video. They’d love to collaborate.' : 'Your latest post is getting attention, but some of the comments are getting heated.'}</p>${brand ? `<p style="margin-top:18px"><strong>Sample offer: ${money(GAME_CONFIG.prototype.brandOffer)}</strong></p>` : ''}<p class="prototype-note" style="margin-top:18px">DIALOG PREVIEW ONLY · These choices demonstrate the event interface and do not change your career. Trigger probabilities and outcomes are pending.</p><div class="dialog-actions">${brand ? button('ACCEPT', 'preview-response') + button('DECLINE', 'preview-response', '') : button('FIGHT BACK', 'preview-response', 'pink') + button('IGNORE', 'preview-response', '') + button('APOLOGIZE', 'preview-response', 'yellow')}</div>`, { eyebrow: 'EVENT COMPONENT / NON-MUTATING PREVIEW' });
+  showModal(brand ? 'Brand deal: Sample Co.' : 'Comment storm!', `${brand ? brandTiles({ offer: GAME_CONFIG.prototype.brandOffer, fitKey: 'high' }) : '<blockquote class="event-comment">“This post is getting attention, but I don’t agree with the message.”</blockquote>'}<p class="prototype-note">DIALOG PREVIEW ONLY · These buttons don’t change your career.</p><div class="dialog-actions">${brand ? button('ACCEPT', 'preview-response') + button('DECLINE', 'preview-response', '') : button('FIGHT BACK', 'preview-response', 'pink') + button('IGNORE', 'preview-response', '') + button('APOLOGIZE', 'preview-response', 'yellow')}</div>`, { eyebrow: 'EXAMPLE EVENT' });
 }
 
 export function renderEvent(event) {
   const brand = event.type === 'brand';
-  const title = brand ? 'You’ve got brand mail!' : 'The comments are heating up.';
-  let body;
   if (brand) {
-    const fit = GAME_CONFIG.events.brand.fits[event.fit];
-    body = `<p><strong>${escapeHTML(event.brandName)}</strong> would like to sponsor your next post.</p>
-      <p>${escapeHTML(event.description)}</p>
-      <div class="event-offer"><span>YOUR OFFER</span><strong>${money(event.offer)}</strong></div>
-      <div class="event-tags"><span class="badge">${escapeHTML(fit.label)}</span><span class="badge ${event.fit === 'low' ? 'pink' : 'green'}">Public risk: ${fit.riskLabel}</span></div>
-      <p class="event-hint">${event.fit === 'high' ? 'This feels close to what your audience comes for.' : event.fit === 'medium' ? 'There is a connection, but the collaboration may need some explaining.' : 'The bigger payment comes with a trade-off: your audience may question the fit.'}</p>
-      <div class="dialog-actions">${button('ACCEPT', 'event-accept')}${button('DECLINE', 'event-reject', '')}</div>`;
-  } else {
-    body = `<span class="badge pink">${event.source === 'brand' ? 'SPONSORED POST' : 'CONTENT CONTROVERSY'}</span>
-      <blockquote class="event-comment">${event.source === 'brand'
-        ? `“${escapeHTML(event.brandName)}? This sponsorship feels different from your usual posts.”`
-        : '“This post is getting attention, but I don’t agree with the message.”'}</blockquote>
-      <p>You can join the debate, let it pass, or acknowledge the concern.</p>
-      <div class="event-choices">
-        ${button('FIGHT BACK', 'event-fight', 'pink')}<p>More attention, but a bigger reputation cost.</p>
-        ${button('IGNORE', 'event-ignore', '')}<p>Keep the views you have. Some criticism remains.</p>
-        ${button('APOLOGIZE', 'event-apologize', 'yellow')}<p>${event.round < GAME_CONFIG.rounds ? 'Rebuild trust, with a slower start next round.' : 'Rebuild trust. This is the final round, so there is no future slowdown.'}</p>
-      </div>`;
+    showModal(`${icon('mail', 'title-icon')} Brand deal: ${escapeHTML(event.brandName)}`, `<section class="event-card brand-card"><p>${escapeHTML(event.description)}</p>${brandTiles({ offer: event.offer, fitKey: event.fit })}<div class="dialog-actions">${button('ACCEPT', 'event-accept')}${button('DECLINE', 'event-reject', '')}</div></section>`,
+      { closeable: false, eyebrow: `DAY ${event.round} · SURPRISE` });
+    return;
   }
-  showModal(title, `<section class="event-card"><div class="dialog-hero-icon">${icon(brand ? 'mail' : 'chat')}</div>${body}</section>`,
-    { closeable: false, eyebrow: `ROUND ${event.round} / ${brand ? 'BRAND INVITATION' : 'BACKLASH'}` });
+  const responses = GAME_CONFIG.events.backlash.responses;
+  const sentiment = value => `${value > 0 ? '+' : '−'}${Math.abs(value)} sentiment`;
+  const choices = [
+    ['FIGHT BACK', 'event-fight', 'pink', `More views, ${sentiment(responses.fight.sentiment)}`],
+    ['IGNORE', 'event-ignore', '', sentiment(responses.ignore.sentiment)],
+    ['APOLOGIZE', 'event-apologize', 'yellow', `${sentiment(responses.apologize.sentiment)}${event.round < GAME_CONFIG.rounds ? ', slower start tomorrow' : ''}`],
+  ];
+  showModal(`${icon('chat', 'title-icon')} Comment storm!`, `<section class="event-card"><blockquote class="event-comment">${event.source === 'brand'
+    ? `“${escapeHTML(event.brandName)}? This sponsorship feels different from your usual posts.”`
+    : '“This post is getting attention, but I don’t agree with the message.”'}</blockquote>
+    <div class="event-choices">${choices.map(([label, action, tone, effect]) => `<div class="event-choice">${button(label, action, tone)}<small>${effect}</small></div>`).join('')}</div></section>`,
+  { closeable: false, eyebrow: `DAY ${event.round} · ${event.source === 'brand' ? 'SPONSOR BACKLASH' : 'BACKLASH'}` });
 }
 
 export function renderEventResult(record) {
   const labels = { accept: 'Collaboration accepted.', reject: 'You passed on this offer.', fight: 'You joined the debate.', ignore: 'You let the comments pass.', apologize: 'You acknowledged the concern.' };
   const e = record.effects;
-  const rows = [];
-  if (e.budget) rows.push(`<li>Budget <strong>+${money(e.budget)}</strong></li>`);
-  if (e.views) rows.push(`<li>Views <strong>+${number(e.views)}</strong></li>`);
-  if (e.followers) rows.push(`<li>Followers <strong>+${number(e.followers)}</strong></li>`);
-  rows.push(`<li>Sentiment <strong>${e.sentiment > 0 ? '+' : ''}${e.sentiment}</strong></li>`);
-  if (e.nextRoundPenalty) rows.push(`<li>Next round score <strong>${e.nextRoundPenalty}</strong></li>`);
-  showModal(labels[record.response], `<section class="event-card"><div class="dialog-hero-icon">${icon('check')}</div><ul class="event-result">${rows.join('')}</ul>
-    <p>Your choice is saved in your career history.</p><div class="dialog-actions">${button('CONTINUE', 'event-continue')}</div></section>`,
-    { closeable: false, eyebrow: `ROUND ${record.round} / EVENT RESULT` });
+  const chips = [];
+  if (e.budget) chips.push(deltaChip('Budget', e.budget, money));
+  if (e.views) chips.push(deltaChip('Views', e.views, number));
+  if (e.followers) chips.push(deltaChip('Followers', e.followers, number));
+  chips.push(deltaChip('Sentiment', e.sentiment, number));
+  if (e.nextRoundPenalty) chips.push(deltaChip('Tomorrow’s score', e.nextRoundPenalty, number));
+  showModal(labels[record.response], `<section class="event-card"><div class="delta-chips">${chips.join('')}</div><div class="dialog-actions">${button('CONTINUE', 'event-continue')}</div></section>`,
+    { closeable: false, eyebrow: `DAY ${record.round} · RESULT` });
 }

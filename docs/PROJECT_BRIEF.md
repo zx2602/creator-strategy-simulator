@@ -10,7 +10,7 @@ The player chooses a creator identity, reads a changing fictional market, choose
 
 ## Intended flow
 
-Start → Choose Creator → Trend Brief → Choose Content → Organic Performance → Operation → Result → Conditional Event → Next Round → Creator Wrapped
+Start → How to play (4 cards) → Choose Creator → Day card → Plan (market and video side by side) → Organic Performance → Operation → Result → Conditional Event → Next Round → Creator Wrapped
 
 Events will be temporary overlays, not required standalone pages. The current prototype has no automatic event checkpoint yet.
 

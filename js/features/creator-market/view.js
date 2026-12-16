@@ -1,47 +1,48 @@
 import { GAME_CONFIG } from '../../config.js';
 import { gameState } from '../../state.js';
-import { icon, money, badge, art, progress, button, intro, scoreLabel, fitLabel } from '../../shared/ui.js';
+import { icon, money, badge, art, progress, button, intro, scoreLabel, fitLabel, mark } from '../../shared/ui.js';
 import { getMarket } from './logic.js';
 
 const trendLabel = value => scoreLabel(value, GAME_CONFIG.presentation.trendLabels);
 const competitionLabel = value => scoreLabel(value, GAME_CONFIG.presentation.competitionLabels);
 const interestLabel = value => scoreLabel(value, GAME_CONFIG.presentation.interestLabels);
+const trendTone = value => (value >= 85 ? 'hot' : value >= 75 ? 'up' : value >= 65 ? 'flat' : 'cold');
 
 export function renderCreator() {
-  return `${intro('NEW CAREER / CHOOSE YOUR CHARACTER', 'Every creator starts somewhere.', `Same little studio. Same ${money(GAME_CONFIG.initial.budget)}. A different way to make your mark.`, badge('YOUR FIRST BIG CHOICE', 'yellow'))}
-    <div class="creator-grid">${Object.entries(GAME_CONFIG.creators).map(([key, creator]) => `<button type="button" class="creator-card selectable ${creator.color}" data-action="select-creator" data-key="${key}" aria-pressed="${gameState.creatorType === key}">
-      <div class="creator-art">${art(key)}<span class="selection-mark" aria-hidden="true">${gameState.creatorType === key ? '✓' : ''}</span><span class="character-label">${creator.label}</span></div>
-      <div class="creator-info"><h2>${creator.name}</h2><p>${creator.description}</p><dl class="star-stats">${Object.entries(creator.stars).map(([label, stars]) => `<div><dt>${label}</dt><dd aria-label="${stars} out of 5"><span>${'★'.repeat(stars)}</span><i>${'★'.repeat(5 - stars)}</i></dd></div>`).join('')}</dl><div class="best-fit">${icon('spark')} BEST FIT <strong>${creator.bestFit}</strong></div></div>
+  return `${intro('NEW CAREER', 'Choose your creator.', '', '<span class="pick-tag">PICK ONE</span>')}
+    <div class="creator-grid stagger">${Object.entries(GAME_CONFIG.creators).map(([key, creator]) => `<button type="button" class="creator-card choice ${creator.color}" data-action="select-creator" data-key="${key}" aria-pressed="${gameState.creatorType === key}">
+      <div class="creator-art">${art(key)}${mark(gameState.creatorType === key)}</div>
+      <div class="creator-info"><h2>${creator.name}</h2><p>${creator.label}</p><dl class="star-stats">${Object.entries(creator.stars).map(([label, stars]) => `<div><dt>${label}</dt><dd aria-label="${stars} out of 5"><span>${'★'.repeat(stars)}</span><i>${'★'.repeat(5 - stars)}</i></dd></div>`).join('')}</dl><div class="best-fit">${icon('spark')} Best at <strong>${creator.bestFit}</strong></div></div>
     </button>`).join('')}</div>
-    <div class="screen-actions"><p class="hint">${icon('coin')} Every creator begins with <strong>${money(GAME_CONFIG.initial.budget)}</strong>, zero followers, and a fresh start. Risk stars show exposure to backlash.</p>${button('LET’S DO THIS', 'confirm-creator', 'primary', !gameState.creatorType)}</div>`;
+    <div class="screen-actions">${gameState.creatorType ? '' : '<span class="hint">Pick a creator to continue.</span>'}${button(`${icon('play')} LET’S GO`, 'confirm-creator', 'primary', !gameState.creatorType)}</div>`;
 }
 
+// Read-only market row (info). Kept as an export for older imports.
 export function renderTrendCard(key, market) {
   const content = GAME_CONFIG.content[key];
-  return `<article class="trend-card ${content.color}"><div class="trend-card-top">${icon(content.icon)}<span class="eyebrow">${content.shortName}</span></div><h3>${content.name}</h3><div class="trend-status">${trendLabel(market.trend)}</div>
-    <dl class="market-stats"><div><dt>Trend</dt><dd>${market.trend}<span>/100</span></dd></div></dl>${progress(market.trend, '', `${content.name} trend`)}
-    <dl class="market-stats"><div><dt>Competition</dt><dd>${competitionLabel(market.competition)}</dd></div></dl>${progress(market.competition, 'purple', `${content.name} competition`)}
-    <dl class="market-stats"><div><dt>Audience interest</dt><dd>${interestLabel(market.interest)}</dd></div></dl>${progress(market.interest, 'yellow', `${content.name} audience interest`)}
-  </article>`;
+  return `<article class="market-row ${content.color}" aria-label="${content.name} market"><div class="market-name">${icon(content.icon)}<strong>${content.shortName}</strong><span class="trend-chip ${trendTone(market.trend)}">${trendLabel(market.trend)}</span></div>
+    <dl class="market-stats"><div><dt>Trend</dt><dd>${market.trend}</dd>${progress(market.trend, '', `${content.name} trend`)}</div><div><dt>Crowd</dt><dd>${competitionLabel(market.competition)}</dd>${progress(market.competition, 'pink', `${content.name} competition`)}</div><div><dt>Interest</dt><dd>${interestLabel(market.interest)}</dd>${progress(market.interest, 'yellow', `${content.name} audience interest`)}</div></dl></article>`;
 }
 
-export function renderTrends() {
-  const headlines = ['Everyone’s watching. What will you make?', 'A new day. A shifting conversation.', 'One last day to make your mark.'];
-  return `${intro(`DAY ${gameState.currentRound} / THE TREND BRIEF`, 'A little intel goes a long way.', 'The market is moving. Find an opportunity that fits your kind of creator.', badge('FICTIONAL MARKET', 'green'))}
-    <section class="newspaper panel" aria-label="Creator market newspaper"><div class="newspaper-masthead"><span>THE DAILY<br>CREATOR EDITION</span><h2>The Creator Chronicle</h2><span>DAY ${gameState.currentRound} OF ${GAME_CONFIG.rounds}<br>YOUR STUDIO COPY</span></div><div class="newspaper-headline"><span class="eyebrow">TODAY’S MARKET PULSE</span><h3>${headlines[gameState.currentRound - 1]}</h3><p>A surging trend brings attention. Competition decides how crowded the room feels.</p></div><div class="trend-grid">${Object.entries(getMarket()).map(([key, values]) => renderTrendCard(key, values)).join('')}</div><div class="newspaper-foot">EDITOR’S NOTE <span>The biggest trend isn’t always your best fit. A loyal audience starts with content that feels like you.</span></div></section>
-    <div class="screen-actions"><span class="hint">${icon('book')} Keep your creator’s strengths in mind. You’ll see your content fit next.</span>${button('FIND MY CONTENT LANE', 'to-content')}</div>`;
-}
-
+// Selectable video card (choice).
 export function renderContentCard(key, { pivot = false } = {}) {
   const content = GAME_CONFIG.content[key];
-  const market = getMarket()[key];
   const fit = GAME_CONFIG.creators[gameState.creatorType].fit[key];
-  return `<button class="content-card selectable ${content.color}" type="button" data-action="${pivot ? 'select-pivot' : 'select-content'}" data-key="${key}" aria-pressed="${!pivot && gameState.currentContent === key}"><div class="content-card-icon">${icon(content.icon)}</div><div class="content-card-body"><div class="content-card-heading"><h2>${content.name}</h2><span class="selection-mark" aria-hidden="true">${!pivot && gameState.currentContent === key ? '✓' : ''}</span></div><p>${content.description}</p><div class="content-tags">${badge(fitLabel(fit), fit >= GAME_CONFIG.presentation.fitLabels[0].min ? 'green' : '')}${badge(trendLabel(market.trend), 'blue')}</div><div class="fit-line"><span>YOUR CREATOR FIT</span><strong>${fit}<small> / 100</small></strong></div>${progress(fit, '', `${content.name} creator fit`)}</div></button>`;
+  const selected = !pivot && gameState.currentContent === key;
+  return `<button class="content-card choice ${content.color}" type="button" data-action="${pivot ? 'select-pivot' : 'select-content'}" data-key="${key}" aria-pressed="${selected}"><span class="content-card-icon">${icon(content.icon)}</span><span class="content-card-body"><span class="content-card-heading"><h2>${content.name}</h2>${mark(selected)}</span><span class="fit-line"><span>Your fit</span>${badge(fitLabel(fit), fit >= GAME_CONFIG.presentation.fitLabels[0].min ? 'green' : fit >= GAME_CONFIG.presentation.fitLabels[1].min ? 'blue' : '')}<strong>${fit}</strong></span>${progress(fit, 'purple', `${content.name} creator fit`)}</span></button>`;
 }
 
-export function renderContent() {
-  return `${intro(`DAY ${gameState.currentRound} / YOUR NEXT POST`, 'What’s your story today?', 'Match your strengths with the moment. Pick one lane for your next video.', badge(GAME_CONFIG.creators[gameState.creatorType].name, GAME_CONFIG.creators[gameState.creatorType].color))}
-    <div class="content-grid">${Object.keys(GAME_CONFIG.content).map(key => renderContentCard(key)).join('')}</div>
-    <div class="tip-strip">${icon('bulb')}<p><strong>A good fit has staying power.</strong> High reach and a loyal audience are different kinds of success.</p></div>
-    <div class="screen-actions">${button('REVISIT THE BRIEF', 'to-trends', '')}${button(`${icon('play')} PUBLISH MY VIDEO`, 'publish', 'primary', !gameState.currentContent)}</div>`;
+// Market (left, read only) and video choice (right) side by side, one lane per row.
+function renderPlan() {
+  const market = getMarket();
+  const chosen = gameState.currentContent ? GAME_CONFIG.content[gameState.currentContent] : null;
+  return `${intro(`DAY ${gameState.currentRound} · PLAN`, 'What will you post today?', '', badge(`${icon(gameState.creatorType === 'knowledge' ? 'book' : gameState.creatorType === 'lifestyle' ? 'camera' : 'spark')} ${GAME_CONFIG.creators[gameState.creatorType].name}`, 'purple'))}
+    <section class="plan-board" aria-label="Today’s market and your video choice">
+      <div class="plan-head"><span class="info-tag">${icon('book')} Today’s market</span><span class="pick-tag">PICK ONE VIDEO</span></div>
+      <div class="plan-rows stagger">${Object.keys(GAME_CONFIG.content).map(key => `<div class="plan-row">${renderTrendCard(key, market[key])}${renderContentCard(key)}</div>`).join('')}</div>
+    </section>
+    <div class="screen-actions"><details class="more plan-help"><summary>How do these numbers work?</summary><p>Trend and interest raise views. A big crowd means more competition. Your fit helps views and keeps followers.</p></details>${chosen ? '' : '<span class="hint">Pick a video to continue.</span>'}${button(`${icon('play')} ${chosen ? `PUBLISH ${chosen.shortName.toUpperCase()}` : 'PUBLISH'}`, 'publish', 'primary', !gameState.currentContent)}</div>`;
 }
+
+export const renderTrends = renderPlan;
+export const renderContent = renderPlan;

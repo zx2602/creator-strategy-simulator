@@ -8,7 +8,8 @@ import { applyNextRoundPenalty } from './features/events/logic.js';
 import { createWrappedActions } from './features/wrapped/controller.js';
 import { renderScreen } from './shared/render.js';
 import { hideModal, showFeedback } from './shared/modal.js';
-import { showGuide, showRestartDialog } from './shared/shell.js';
+import { showGuide, showRestartDialog, showOnboarding, onboardingStep, showDayCard } from './shared/shell.js';
+import { markDayStart, resetTrail } from './shared/trail.js';
 
 // Integration owns phase transitions; feature controllers own their interactions.
 export function navigate(phase) {
@@ -17,7 +18,10 @@ export function navigate(phase) {
   if (['performance', 'operation'].includes(phase) && !gameState.currentPerformance) phase = 'content';
   gameState.phase = phase;
   history.replaceState({ phase }, '', `#${phase}`);
+  // A new day starts on the planning screen: remember its numbers, then show the day card once.
+  const newDay = phase === 'trends' && markDayStart();
   renderScreen();
+  if (newDay) showDayCard();
 }
 
 function refreshSelection(action, key) {
@@ -30,13 +34,17 @@ const operations = createOperationsController({ navigate, renderScreen, afterPub
 const events = createEventsController({ renderScreen, onComplete: () => navigate(advanceRound() ? 'trends' : 'wrapped') });
 function restart(phase) {
   resetGame();
+  resetTrail();
   operations.clearPending();
   events.reset();
   navigate(phase);
 }
 
 const actions = {
-  start: () => navigate('creator'),
+  start: () => showOnboarding(0, { fromGuide: false }),
+  'onboard-next': () => showOnboarding(onboardingStep() + 1),
+  'onboard-back': () => showOnboarding(onboardingStep() - 1),
+  'onboard-done': () => { hideModal(); navigate('creator'); },
   ...createCreatorMarketActions({ navigate, refreshSelection }),
   ...operations.actions,
   ...createEventActions(),
@@ -72,4 +80,5 @@ window.addEventListener('hashchange', () => {
 });
 
 resetGame();
+resetTrail();
 navigate('start');

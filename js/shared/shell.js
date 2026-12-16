@@ -1,43 +1,85 @@
 import { GAME_CONFIG } from '../config.js';
 import { gameState } from '../state.js';
-import { icon, button, money } from './ui.js';
+import { icon, button, money, compact, number, delta, mood, sparkline } from './ui.js';
 import { showModal } from './modal.js';
+import { dayStart, budgetSeries, dayViews } from './trail.js';
 
+// Trends and content share one planning screen, so a day has three steps.
 export function stepTrack() {
   if (['start', 'creator', 'wrapped'].includes(gameState.phase)) return '';
-  const phases = ['trends', 'content', 'performance', 'operation'];
-  const labels = ['Read the market', 'Make content', 'First results', 'Your next move'];
-  const index = phases.indexOf(gameState.phase);
-  return `<nav class="step-track" aria-label="Round progress">${phases.map((phase, i) => `${i ? '<span class="step-line" aria-hidden="true"></span>' : ''}<span class="step ${i === index ? 'active' : i < index ? 'done' : ''}" ${i === index ? 'aria-current="step"' : ''}>${labels[i]}</span>`).join('')}</nav>`;
+  const steps = [['Plan your post', ['trends', 'content']], ['See results', ['performance']], ['Make one move', ['operation']]];
+  const index = steps.findIndex(([, phases]) => phases.includes(gameState.phase));
+  return `<nav class="step-track" aria-label="Today’s steps">${steps.map(([label], i) => `${i ? '<span class="step-line" aria-hidden="true"></span>' : ''}<span class="step ${i === index ? 'active' : i < index ? 'done' : ''}" ${i === index ? 'aria-current="step"' : ''}><b>${i < index ? '✓' : i + 1}</b>${label}</span>`).join('')}</nav>`;
 }
 
 export function renderStart() {
   return `<section class="home-screen" aria-label="Welcome to Creator Life">
-    <div class="home-topline"><span class="eyebrow">WELCOME TO YOUR NEXT CHAPTER</span><span class="save-label">${icon('spark')} NEW GAME. YOUR RULES.</span></div>
-    <div class="hero panel">
+    <div class="hero panel pop-in">
       <div class="hero-copy">
-        <div class="hero-kicker"><span></span>A COZY CREATOR STRATEGY SIM</div>
-        <h1 class="hero-title">CREATOR<br><em>LIFE</em><span class="title-spark">✦</span></h1>
-        <p class="hero-tagline">Small studio.<br>Big possibilities.</p>
-        <p class="hero-description">Turn a little creativity into your own kind of success. Read the trends, make your next move, and see where your story goes.</p>
-        <div class="hero-cta">${button(`${icon('play')} START YOUR CAREER`, 'start')}<span>No followers. No problem.</span></div>
-        <div class="starter-stats"><span><strong>${GAME_CONFIG.rounds}</strong> career days</span><span><strong>${Object.keys(GAME_CONFIG.content).length}</strong> content lanes</span><span><strong>${money(GAME_CONFIG.initial.budget)}</strong> to begin</span></div>
+        <span class="hero-kicker">A CREATOR STRATEGY GAME</span>
+        <h1 class="hero-title">CREATOR<br><em>LIFE</em><span class="title-spark" aria-hidden="true">✦</span></h1>
+        <p class="hero-tagline">Three days. One creator. Your kind of success.</p>
+        <div class="hero-cta">${button(`${icon('play')} START`, 'start')}</div>
+        <div class="starter-stats"><span><strong>${GAME_CONFIG.rounds}</strong>days</span><span><strong>${money(GAME_CONFIG.initial.budget)}</strong>budget</span><span><strong>4</strong>endings</span></div>
       </div>
-      <div class="hero-world"><img src="assets/backgrounds/studio.svg" class="pixel-art studio-scene" alt="An original pixel art creator studio: a sunny city window, cozy desk, camera, plants, and a sleeping cat."><div class="world-note"><span class="note-pin"></span><span>EVERY BIG STORY<br>STARTS SOMEWHERE.</span>${icon('heart')}</div><div class="world-caption">${icon('plant')} YOUR FIRST STUDIO <span>EST. TODAY</span></div></div>
+      <div class="hero-world"><img src="assets/backgrounds/studio.svg" class="pixel-art studio-scene" alt="An original pixel art creator studio: a sunny city window, cozy desk, camera, plants, and a sleeping cat."></div>
     </div>
-    <div class="home-features">
-      <div class="feature-card"><div class="feature-icon pink">${icon('camera')}</div><div><h2>FIND YOUR LANE</h2><p>Three creator identities.<br>A story only you can make.</p></div></div>
-      <div class="feature-card"><div class="feature-icon yellow">${icon('bulb')}</div><div><h2>MAKE YOUR MOVE</h2><p>Chase a trend or trust your gut.<br>Every choice has a trade-off.</p></div></div>
-      <div class="feature-card"><div class="feature-icon green">${icon('trophy')}</div><div><h2>DEFINE SUCCESS</h2><p>Views aren’t the whole story.<br>Discover your Creator Wrapped.</p></div></div>
-    </div>
-    <div class="home-bottom"><span>${icon('heart')} A SMALL GAME ABOUT BIG CREATOR CHOICES</span><span>PHASE 1 · INTERACTIVE VISUAL PROTOTYPE</span></div>
   </section>`;
 }
 
-export function showGuide() {
-  showModal('Your little creator field guide.', `<p>Three days to explore your own version of creator success.</p><ol class="dialog-list"><li><strong>Pick your creator.</strong> Each identity has different strengths.</li><li><strong>Read the market.</strong> Trends and competition change each day.</li><li><strong>Publish a video.</strong> See an illustrative organic result.</li><li><strong>Make one operating choice.</strong> Promote, optimize, pivot, or hold.</li><li><strong>Open your Wrapped.</strong> Look back at your three-day story.</li></ol><p class="prototype-note">Brand offers and comment storms can appear after your daily move. Your Wrapped type and strengths are calculated from your real career. No account or save is required; refreshing starts over. All values are fictional.</p><div class="dialog-actions">${button('GOT IT', 'close-modal')}${button('PREVIEW A BRAND EVENT', 'preview-brand', '')}${button('PREVIEW BACKLASH', 'preview-backlash', '')}</div>`, { eyebrow: 'THE FIELD GUIDE / PHASE 1' });
+// One idea per card, shown once before the game. The header "How to play" reopens it.
+const endings = () => Object.values(GAME_CONFIG.wrapped.personas).map(p => `<span class="badge purple">${p.name}</span>`).join('');
+const statTiles = () => [['coin', 'Budget', 'Spend it to grow'], ['eye', 'Views', 'How many saw you'], ['people', 'Followers', 'Who stayed'], ['face-happy', 'Sentiment', 'How they feel']]
+  .map(([symbol, label, hint]) => `<div class="tour-stat">${icon(symbol)}<strong>${label}</strong><small>${hint}</small></div>`).join('');
+const tour = () => [
+  { icon: 'trophy', title: 'Become a creator in 3 days.', body: `<p>Every choice shapes which creator you become. At the end, <strong>Creator Wrapped</strong> shows one of four endings.</p><div class="tour-row">${endings()}</div>` },
+  { icon: 'calendar', title: 'Each day has 3 steps.', body: `<ol class="tour-steps"><li>${icon('book')}<strong>Plan</strong><small>Read the market, pick a video</small></li><li>${icon('eye')}<strong>Results</strong><small>See who watched</small></li><li>${icon('tools')}<strong>Move</strong><small>Promote, polish, switch or wait</small></li></ol>` },
+  { icon: 'coin', title: 'Watch your 4 numbers.', body: `<div class="tour-stats">${statTiles()}</div><p>They stay at the top of the screen. <span class="delta up">▲ green</span> means up today, <span class="delta down">▼ red</span> means down.</p>` },
+  { icon: 'mail', title: 'Surprises can happen.', body: `<p>After your move, a <strong>brand offer</strong> or a <strong>comment storm</strong> may appear. Your answer changes your numbers.</p><div class="tour-event"><div><label>Offer</label><strong>$240</strong></div><div><label>Fit</label><strong>Natural</strong></div><div><label>Risk</label><strong>Low</strong></div></div>` },
+];
+let tourStep = 0;
+let tourFromGuide = false;
+export function showOnboarding(step = 0, { fromGuide = tourFromGuide } = {}) {
+  const cards = tour();
+  tourStep = Math.max(0, Math.min(cards.length - 1, step));
+  tourFromGuide = fromGuide;
+  const card = cards[tourStep];
+  const last = tourStep === cards.length - 1;
+  const dotsRow = cards.map((_, i) => `<i class="${i === tourStep ? 'on' : ''}"></i>`).join('');
+  const next = last
+    ? (fromGuide ? button('BACK TO GAME', 'close-modal') : button(`${icon('play')} PICK MY CREATOR`, 'onboard-done'))
+    : button('NEXT', 'onboard-next');
+  showModal(card.title, `<div class="tour-card" data-step="${tourStep}"><div class="tour-icon">${icon(card.icon)}</div>${card.body}</div>
+    <div class="tour-nav"><span class="tour-dots" aria-label="Card ${tourStep + 1} of ${cards.length}">${dotsRow}</span>${tourStep ? button('BACK', 'onboard-back', 'small') : ''}${next}</div>
+    ${!last && !fromGuide ? '<button type="button" class="text-button tour-skip" data-action="onboard-done">Skip intro</button>' : ''}`,
+  { eyebrow: `HOW TO PLAY · ${tourStep + 1} / ${cards.length}`, closeable: fromGuide });
+}
+export const onboardingStep = () => tourStep;
+
+export function showGuide() { showOnboarding(0, { fromGuide: true }); }
+
+// Day card: a short pause between days that shows where the career stands.
+export function showDayCard() {
+  const round = gameState.currentRound;
+  const start = dayStart(round);
+  const previous = dayStart(round - 1);
+  const yesterday = round > 1 ? dayViews(round - 1) : null;
+  const before = round > 2 ? dayViews(round - 2) : null;
+  const rating = yesterday === null ? '' : yesterday >= 60000 ? 'Huge day' : yesterday >= 25000 ? 'Strong day' : yesterday >= 12000 ? 'Steady day' : 'Quiet day';
+  const vs = (key, format) => (previous && start ? delta(start[key] - previous[key], format) : '');
+  const tiles = [
+    ['Budget', money(gameState.budget), vs('budget', money), sparkline(budgetSeries())],
+    [round > 1 ? 'Views yesterday' : 'Views', yesterday === null ? '0' : compact(yesterday), before !== null ? delta(yesterday - before, compact, { suffix: ' vs day before' }) : '', rating ? `<span class="badge blue">${rating}</span>` : ''],
+    ['Followers', compact(gameState.followers), vs('followers', compact), ''],
+    ['Sentiment', String(gameState.sentiment), vs('sentiment', number), mood(gameState.sentiment)],
+  ];
+  const headline = round === 1 ? 'Your studio is ready.' : round === GAME_CONFIG.rounds ? 'Last day. Make it count.' : 'A new day in the studio.';
+  showModal(headline, `<div class="day-card"><div class="day-flip" aria-hidden="true"><span>DAY</span><strong>${round}</strong><small>of ${GAME_CONFIG.rounds}</small></div>
+    <div class="day-tiles">${tiles.map(([label, value, change, extra]) => `<div class="day-tile"><label>${label}</label><strong>${value}</strong><span>${change}</span>${extra ? `<span class="day-extra">${extra}</span>` : ''}</div>`).join('')}</div></div>
+    <div class="dialog-actions">${button(`${icon('play')} START DAY ${round}`, 'close-modal')}</div>`,
+  { eyebrow: `DAY ${round} / ${GAME_CONFIG.rounds}` });
 }
 
 export function showRestartDialog() {
-  showModal('A fresh little beginning?', '<p>Starting again clears this prototype career.</p><div class="dialog-actions"><button class="pixel-button primary" data-action="restart-from-dialog">START FRESH</button><button class="pixel-button" data-action="close-modal">KEEP MY CAREER</button></div>');
+  showModal('Start over?', '<p>This clears your current career.</p><div class="dialog-actions"><button type="button" class="pixel-button primary" data-action="restart-from-dialog">START FRESH</button><button type="button" class="pixel-button" data-action="close-modal">KEEP PLAYING</button></div>');
 }
