@@ -1,15 +1,20 @@
-/* Events reuse shared colors, buttons and dialog. All additions are scoped. */
-.event-offer { display: grid; gap: 6px; margin: 22px 0; padding: 20px; background: var(--white); border: var(--border); }
-.event-offer span { font: 12px var(--font-mono); letter-spacing: 1px; }
-.event-offer strong { font: 28px/1.4 var(--font-pixel); color: var(--forest); }
-.event-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.event-hint { color: var(--muted); }
-.event-comment { margin: 22px 0; padding: 18px; background: var(--white); border-left: 4px solid var(--pink); font-size: 18px; line-height: 1.6; }
-.event-choices { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; margin-top: 22px; }
-.event-choices p { margin: 0; font-size: 14px; }
-.event-result { list-style: none; margin: 20px 0; padding: 0; }
-.event-result li { display: flex; justify-content: space-between; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--wood); }
-.event-result strong { color: var(--forest); }
+/* EVENTS: one title icon, three equal tiles, short results. */
+.title-icon { width: 26px; height: 26px; margin: -4px 8px 0 0; color: var(--accent); }
+.brand-card > p { font-size: 17px; color: var(--muted); }
+.deal-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 4px; }
+.deal-tile { display: grid; gap: 2px; padding: 14px 12px; text-align: center; border: 3px solid var(--line); background: var(--panel-soft); animation: flip-in 420ms backwards; }
+.deal-tile:nth-child(2) { animation-delay: 100ms; }
+.deal-tile:nth-child(3) { animation-delay: 200ms; }
+.deal-tile label { font: 700 12px/1.4 var(--font-body); letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.deal-tile strong { font: 20px/1.35 var(--font-pixel); }
+.deal-tile small { font-size: 14px; color: var(--muted); }
+.deal-tile.good { background: var(--up-soft); } .deal-tile.good strong { color: #0b6b50; }
+.deal-tile.mid { background: var(--sun-soft); } .deal-tile.mid strong { color: #7a5300; }
+.deal-tile.bad { background: var(--down-soft); } .deal-tile.bad strong { color: var(--down); }
+.event-comment { margin: 4px 0 16px; padding: 16px 18px; background: var(--panel-soft); border-left: 6px solid var(--accent); font-size: 19px; line-height: 1.5; position: relative; }
+.event-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.event-choice { display: grid; gap: 6px; justify-items: stretch; text-align: center; }
+.event-choice small { font-size: 14px; color: var(--muted); line-height: 1.35; }
 .event-lab { max-width: 1050px; margin: 0 auto; padding: 36px 24px 70px; }
 .event-lab h1 { font: 26px/1.6 var(--font-pixel); color: var(--navy); margin: 8px 0 16px; }
 .event-lab h2 { font: 18px/1.6 var(--font-pixel); margin-bottom: 16px; }
@@ -28,9 +33,7 @@
 .event-lab .lab-muted { color: var(--muted); font-size: 14px; margin-top: 16px; }
 .event-lab pre { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 16px; font-size: 12px; }
 @media (max-width: 650px) {
-  .event-choices, .event-lab .lab-grid { grid-template-columns: 1fr; }
-  .event-choices { gap: 8px; }
-  .event-choices p { margin-bottom: 14px; }
+  .event-choices, .deal-tiles, .event-lab .lab-grid { grid-template-columns: 1fr; }
   .event-lab { padding: 24px 16px; }
   .event-lab h1 { font-size: 21px; }
   .event-lab .lab-stats { grid-template-columns: 1fr 1fr; }
