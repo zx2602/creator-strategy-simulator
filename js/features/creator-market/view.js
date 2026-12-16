@@ -9,11 +9,17 @@ const interestLabel = value => scoreLabel(value, GAME_CONFIG.presentation.intere
 const trendTone = value => (value >= 85 ? 'hot' : value >= 75 ? 'up' : value >= 65 ? 'flat' : 'cold');
 
 export function renderCreator() {
+  const creators = Object.entries(GAME_CONFIG.creators);
+  const picked = gameState.creatorType ? GAME_CONFIG.creators[gameState.creatorType] : null;
+  // Only the figures show at first; a creator's stats open after the player taps them.
+  const detail = picked
+    ? `<section class="creator-detail ${picked.color}" aria-live="polite" aria-label="${picked.name} details"><div class="creator-detail-head"><h2>${picked.name}</h2><p>${picked.label}</p></div><dl class="star-stats">${Object.entries(picked.stars).map(([label, stars]) => `<div><dt>${label}</dt><dd aria-label="${stars} out of 5"><span>${'★'.repeat(stars)}</span><i>${'★'.repeat(5 - stars)}</i></dd></div>`).join('')}</dl><div class="best-fit">${icon('spark')} Best at <strong>${picked.bestFit}</strong></div></section>`
+    : '<p class="creator-detail-empty" aria-live="polite">Tap a creator to see their strengths.</p>';
   return `${intro('NEW CAREER', 'Choose your creator.', '', '<span class="pick-tag">PICK ONE</span>')}
-    <div class="creator-grid stagger">${Object.entries(GAME_CONFIG.creators).map(([key, creator]) => `<button type="button" class="creator-card choice ${creator.color}" data-action="select-creator" data-key="${key}" aria-pressed="${gameState.creatorType === key}">
+    <div class="creator-grid stagger">${creators.map(([key, creator]) => `<button type="button" class="creator-card choice ${creator.color}" data-action="select-creator" data-key="${key}" aria-pressed="${gameState.creatorType === key}" aria-label="${creator.name}">
       <div class="creator-art">${art(key)}${mark(gameState.creatorType === key)}</div>
-      <div class="creator-info"><h2>${creator.name}</h2><p>${creator.label}</p><dl class="star-stats">${Object.entries(creator.stars).map(([label, stars]) => `<div><dt>${label}</dt><dd aria-label="${stars} out of 5"><span>${'★'.repeat(stars)}</span><i>${'★'.repeat(5 - stars)}</i></dd></div>`).join('')}</dl><div class="best-fit">${icon('spark')} Best at <strong>${creator.bestFit}</strong></div></div>
     </button>`).join('')}</div>
+    ${detail}
     <div class="screen-actions">${gameState.creatorType ? '' : '<span class="hint">Pick a creator to continue.</span>'}${button(`${icon('play')} LET’S GO`, 'confirm-creator', 'primary', !gameState.creatorType)}</div>`;
 }
 
