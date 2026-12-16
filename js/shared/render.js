@@ -12,6 +12,6 @@ export function renderScreen({ focus = true } = {}) {
   updateHUD();
   const main = document.querySelector('#main');
   main.innerHTML = stepTrack() + screens[gameState.phase]();
-  document.title = `${gameState.phase === 'start' ? 'Creator Life' : { creator: 'Choose Your Creator', trends: 'Trend Brief', content: 'Choose Content', performance: 'First Results', operation: 'Your Next Move', wrapped: 'Creator Wrapped' }[gameState.phase]} · Strategy Simulator`;
+  document.title = `${gameState.phase === 'start' ? 'Creator Life' : { creator: 'Choose Your Creator', trends: 'Plan Your Post', content: 'Plan Your Post', performance: 'First Results', operation: 'Your Next Move', wrapped: 'Creator Wrapped' }[gameState.phase]} · Strategy Simulator`;
   if (focus) { main.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
 }
