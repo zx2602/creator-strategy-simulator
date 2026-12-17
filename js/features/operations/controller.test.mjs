@@ -200,7 +200,7 @@ test('legacy dialog signature remains non-mutating and does not generate a previ
   assert.deepEqual(gameState, before);
 });
 
-test('actual app click/cancel handlers complete three rounds and navigate to existing Wrapped', async () => {
+test('actual app click/cancel handlers complete six rounds and navigate to existing Wrapped', async () => {
   const previousRandom = Math.random;
   Math.random = () => 0.5;
   try {
@@ -209,8 +209,8 @@ test('actual app click/cancel handlers complete three rounds and navigate to exi
       const element = { dataset: { action, ...extra } };
       listeners['document:click']({ target: { closest: () => element } });
     };
-    click('start'); click('select-creator', { key: 'knowledge' }); click('confirm-creator');
-    for (const [index, action] of ['promote', 'optimize', 'pivot'].entries()) {
+    click('start'); click('onboard-done'); click('select-creator', { key: 'knowledge' }); click('confirm-creator');
+    for (const [index, action] of ['promote', 'optimize', 'pivot', 'hold', 'hold', 'hold'].entries()) {
       assert.equal(gameState.phase, 'trends');
       click('to-content'); click('select-content', { key: 'study' }); click('publish');
       assert.equal(gameState.phase, 'performance');
@@ -240,7 +240,8 @@ test('actual app click/cancel handlers complete three rounds and navigate to exi
     assert.equal(gameState.phase, 'wrapped');
     assert.match(nodes['#main'].innerHTML, /Creator Wrapped/);
     assert.equal(gameState.budget, 330 + gameState.brandRevenue);
-    assert.equal(gameState.campaignHistory.length, 4);
+    assert.equal(gameState.campaignHistory.length, 7); // Six days plus a pivot post.
+    assert.deepEqual([...nodes['#main'].innerHTML.matchAll(/<span>DAY (\d+)<\/span>/g)].map(m => Number(m[1])), [1, 2, 3, 4, 5, 6]);
     assert.equal(nodes['#toast'].textContent, undefined, 'App must not report an interaction error.');
   } finally { Math.random = previousRandom; }
 });

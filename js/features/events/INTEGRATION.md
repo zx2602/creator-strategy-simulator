@@ -13,7 +13,7 @@ No shared state fields, configuration, app wiring, or other owners' files change
   offers, creator appeal, and content friendliness determine the probability.
   Reaching the threshold does not guarantee an offer.
 - Round 1 checks brands only; round 2 checks both types but displays at most one;
-  round 3 can display two, at most one of each type. Types can recur across rounds.
+  rounds 3–6 can each display two, at most one of each type. Types can recur across rounds.
   Adopted as Events V1 (Dec 2026); it replaced the old `maxPerGame: 1` caps.
 - If both types trigger in round 2, select one with equal probability. Carry the
   other type/source to round 3 without rerolling its occurrence. Revalidate its

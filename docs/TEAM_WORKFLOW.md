@@ -69,6 +69,6 @@ The preserved .openai/hosting.json identifies the existing private Site. Do not 
 
 ## Testing responsibilities
 
-node scripts/check.mjs recursively syntax-checks all runtime JS, runs existing state smoke tests, and renders every screen/action dialog using a small test DOM adapter. The adapter checks module integration, not browser layout. Person 4 also verifies the complete three-day flow, all four operations, market changes, HUD, event previews, export, reset, mobile layouts, and browser console errors.
+node scripts/check.mjs recursively syntax-checks all runtime JS, runs existing state smoke tests, and renders every screen/action dialog using a small test DOM adapter. The adapter checks module integration, not browser layout. Person 4 also verifies the complete six-day flow, all four operations, market changes, HUD, event previews, export, reset, mobile layouts, and browser console errors.
 
 The baseline's known placeholders and existing issues are documented, not fixed. Do not treat pending engine functions or an illustrative persona as completed gameplay. Add future fixes/features in separate reviewed PRs.

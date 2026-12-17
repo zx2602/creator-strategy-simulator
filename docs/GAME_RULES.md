@@ -6,7 +6,7 @@ Source of truth: [js/config.js](../js/config.js), GAME_CONFIG. These are the agr
 
 ## Starting state
 
-3 rounds. Every creator begins with $500, 0 views, 0 followers, and 70 sentiment. Sentiment stays between 0 and 100. Budget carries between rounds. See [STATE_CONTRACT.md](STATE_CONTRACT.md) for all fields.
+6 rounds. Every creator begins with $500, 0 views, 0 followers, and 70 sentiment. Sentiment stays between 0 and 100. Budget carries between rounds. See [STATE_CONTRACT.md](STATE_CONTRACT.md) for all fields.
 
 ## Creator types
 
@@ -33,7 +33,9 @@ Creator × content fit:
 | Comedy / Trend | 1.3% | 60 | 55 |
 | Beauty / Fashion | 2% | 25 | 90 |
 
-## Three-round market
+## Six-round market
+
+Rounds 4–6 reuse the market values for rounds 1–3 in order. All player progress carries over.
 
 | Round | Content | Trend | Competition | Audience interest |
 | --- | --- | --- | --- | --- |
@@ -111,7 +113,7 @@ Cost $0. Additional views = Base Views ×0.35. No added optimization bonus. Foll
 
 ## Event limits (Events V1)
 
-Events are checked after each round's operating move. Round 1 can show at most 1 event (brand offers only). Round 2 can show at most 1 (brand or backlash). Round 3 can show at most 2, one of each type. Brand deals and backlash can recur across rounds. If two events trigger in round 2, one is shown and the other carries to round 3. All event balance values live in `GAME_CONFIG.events`; see `js/features/events/INTEGRATION.md` for the detailed flow.
+Events are checked after each round's operating move. Round 1 can show at most 1 event (brand offers only). Round 2 can show at most 1 (brand or backlash). Rounds 3–6 can each show at most 2, one of each type. Brand deals and backlash can recur across rounds. If two events trigger in round 2, one is shown and the other carries to round 3. All event balance values live in `GAME_CONFIG.events`; see `js/features/events/INTEGRATION.md` for the detailed flow.
 
 ## Brand Deal
 
@@ -208,7 +210,7 @@ For the controversy signal, backlash happened = 100; no backlash = 0.
 | Business Mastermind / 商业鬼才 | C ×40% + E ×30% + B ×30% |
 | Sustainable Creator / 稳健经营 | CR ×35% + S ×35% + B ×30% |
 
-Do not pick the highest raw score: the four formulas run at different levels, so Sustainable Creator would win about 80% of random games. Instead subtract each persona's baseline (its typical score, the median over 3,000 random careers) and choose the persona with the largest lead. Baselines live in `GAME_CONFIG.wrapped.personaBaselines`: Viral 51, Controversy 30, Business 55, Sustainable 76. With these, random careers end about 26% Viral, 22% Controversy, 25% Business and 26% Sustainable. Re-measure the baselines whenever normalization, weights or game balance change. A tie goes to the earlier persona in this table's order.
+Do not pick the highest raw score: the four formulas run at different levels, so Sustainable Creator would win about 80% of random games. Instead subtract each persona's baseline (its typical score, the median over 3,000 random careers) and choose the persona with the largest lead. Baselines live in `GAME_CONFIG.wrapped.personaBaselines`: Viral 51, Controversy 30, Business 55, Sustainable 76. In the original three-round simulation, random careers ended about 26% Viral, 22% Controversy, 25% Business and 26% Sustainable. Re-measure the baselines whenever normalization, weights or game balance change. A tie goes to the earlier persona in this table's order.
 
 ## Active Phase 1 exceptions
 

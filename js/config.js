@@ -4,8 +4,11 @@ const deepFreeze = value => {
   return Object.freeze(value);
 };
 
+// Days 4–6 repeat the original market and demo data without resetting the player.
+const twoCycles = days => [...days, ...days];
+
 export const GAME_CONFIG = deepFreeze({
-  rounds: 3,
+  rounds: 6,
   initial: { budget: 500, sentiment: 70 },
   creators: {
     lifestyle: {
@@ -39,11 +42,11 @@ export const GAME_CONFIG = deepFreeze({
     comedy: { name: 'Comedy / Trend', shortName: 'Comedy', icon: 'spark', color: 'purple', conversion: 0.013, controversy: 60, brandFriendliness: 55, description: 'A fresh take on the internet’s next big conversation.' },
     beauty: { name: 'Beauty / Fashion', shortName: 'Beauty', icon: 'flower', color: 'yellow', conversion: 0.02, controversy: 25, brandFriendliness: 90, description: 'Personal style, favorite finds, and a little transformation.' },
   },
-  markets: [
+  markets: twoCycles([
     { lifestyle: { trend: 72, competition: 60, interest: 76 }, study: { trend: 78, competition: 45, interest: 82 }, comedy: { trend: 88, competition: 82, interest: 90 }, beauty: { trend: 74, competition: 70, interest: 79 } },
     { lifestyle: { trend: 76, competition: 62, interest: 78 }, study: { trend: 86, competition: 52, interest: 88 }, comedy: { trend: 79, competition: 88, interest: 84 }, beauty: { trend: 82, competition: 68, interest: 85 } },
     { lifestyle: { trend: 80, competition: 58, interest: 81 }, study: { trend: 75, competition: 60, interest: 80 }, comedy: { trend: 92, competition: 90, interest: 93 }, beauty: { trend: 77, competition: 75, interest: 82 } },
-  ],
+  ]),
   performance: {
     weights: { baseline: 5, trend: 0.35, interest: 0.3, fit: 0.25, competition: -0.2 },
     tiers: [
@@ -64,9 +67,9 @@ export const GAME_CONFIG = deepFreeze({
   events: {
     rulesVersion: 'events-v1',
     // Most events shown at each checkpoint, by round. Round 1 can show a brand offer only
-    // (backlash starts in round 2); round 3 can show one of each. Brand deals and backlash
+    // (backlash starts in round 2); rounds 3–6 can show one of each. Brand deals and backlash
     // can recur across rounds. Replaces the old "1 per game" caps.
-    limitsByRound: [1, 1, 2],
+    limitsByRound: [1, 1, 2, 2, 2, 2],
     backlashFromRound: 2,
     brand: {
       friendlinessDivisor: 80,
@@ -122,7 +125,10 @@ export const GAME_CONFIG = deepFreeze({
     organicLabel: 'Good Start',
     brandOffer: 240,
     strengths: ['Finding your lane', 'Making thoughtful choices'],
-    organicViews: { lifestyle: [15000, 15500, 16500], study: [16000, 17000, 13000], comedy: [18000, 12000, 19000], beauty: [14000, 16500, 14500] },
+    organicViews: {
+      lifestyle: twoCycles([15000, 15500, 16500]), study: twoCycles([16000, 17000, 13000]),
+      comedy: twoCycles([18000, 12000, 19000]), beauty: twoCycles([14000, 16500, 14500]),
+    },
     additionalReach: { promote: { 50: 0.35, 100: 0.8, 150: 1.25 }, optimize: 0.65, pivot: 0.75, hold: 0.35 },
     persona: { name: 'Sustainable Creator', subtitle: 'A little care goes a long way.', description: 'This is an illustrative persona for the visual prototype. Final persona scoring will compare all four V1 routes in Phase 2.' },
   },

@@ -14,7 +14,7 @@ Import directly from `js/features/operations/logic.js`:
 - `applyOperation(...)` combines preview and commit when no displayed preview is
   needed. Never use it after showing a Pivot preview: commit the displayed token.
 - `advanceRound()` requires the current round's operation to be complete. It
-  returns false after the third round so the existing app can open Wrapped.
+  returns false after the sixth round so the existing app can open Wrapped.
 
 The existing `createOperationsController({ navigate, renderScreen })` interface
 is preserved, with optional `rng` injection for tests. `clearPending()` abandons

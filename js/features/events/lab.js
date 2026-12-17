@@ -1,3 +1,4 @@
+import { GAME_CONFIG } from '../../config.js';
 import { gameState, resetGame } from '../../state.js';
 import { createEventsController } from './controller.js';
 import { getBrandEligibility, getBacklashEligibility, applyNextRoundPenalty } from './logic.js';
@@ -19,7 +20,7 @@ function render() {
     ? gameState.eventHistory.map(record => `<li>Round ${record.round}: ${escapeHTML(record.brandName ?? 'Content controversy')} — ${escapeHTML(record.response)}${record.fixture ? ' (sample earlier decision)' : ''}</li>`).join('')
     : '<li>No decisions yet.</li>';
   document.querySelector('#records').textContent = JSON.stringify(gameState.eventHistory, null, 2);
-  document.querySelector('#next').disabled = !checkpointFinished || gameState.currentRound >= 3;
+  document.querySelector('#next').disabled = !checkpointFinished || gameState.currentRound >= GAME_CONFIG.rounds;
 }
 
 const controller = createEventsController({
@@ -27,7 +28,7 @@ const controller = createEventsController({
   renderScreen: render,
   onComplete() {
     checkpointFinished = true;
-    status(gameState.currentRound === 3 ? 'Final checkpoint complete. Try another scenario to compare your choices.'
+    status(gameState.currentRound === GAME_CONFIG.rounds ? 'Final checkpoint complete. Try another scenario to compare your choices.'
       : 'Checkpoint complete. You can continue to the next round or try another scenario.');
     render();
   },

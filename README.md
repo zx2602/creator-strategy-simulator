@@ -1,6 +1,6 @@
 # Creator Strategy Simulator · Creator Life
 
-An original pixel-style browser life simulator built with HTML, CSS, and JavaScript. Choose a creator, read a changing fictional market, publish content, and decide whether to Promote, Optimize, Pivot, or Hold across three rounds. Creator Wrapped records the resulting career.
+An original pixel-style browser life simulator built with HTML, CSS, and JavaScript. Choose a creator, read a changing fictional market, publish content, and decide whether to Promote, Optimize, Pivot, or Hold across six rounds. Creator Wrapped records the resulting career.
 
 Team source: [zx2602/creator-strategy-simulator](https://github.com/zx2602/creator-strategy-simulator).
 
@@ -36,7 +36,7 @@ If npm is installed, `npm start`, `npm run check`, and `npm run build` invoke th
 
 ## Current status
 
-Substantially working: Creator Selection, exact three-round market reports, Content Selection presentation, one shared `gameState`, persistent HUD, round progression, follower conversion and accounting foundations, basic operation interactions, accumulated Wrapped metrics, reset, and JSON career export.
+Substantially working: Creator Selection, two cycles of the three-round market, Content Selection presentation, one shared `gameState`, persistent HUD, round progression, follower conversion and accounting foundations, basic operation interactions, accumulated Wrapped metrics, reset, and JSON career export.
 
 Phase 2 remains pending: real Organic Performance scoring, performance-tier promotion efficiency, optimization affecting real performance, automatic Brand Deal/backlash events, real event consequences and once-per-game limits, Best Content Lane by performance, Operating Strength calculations, and all four persona scores.
 

@@ -191,7 +191,7 @@ test('fight back synchronizes current post, history and lifetime totals, includi
 });
 
 test('apology applies next-round penalty exactly once and final-round apology has no phantom penalty', () => {
-  setup({ round: 2 });
+  setup({ round: GAME_CONFIG.rounds - 1 });
   const session = createEventSession({ rng: draws(0.99, 0) });
   session.resolve(session.begin(), 'apologize'); session.finish();
   assert.equal(gameState.nextRoundPenalty, -6);
@@ -234,22 +234,22 @@ test('reset rejects stale event objects and allows a fresh career', () => {
   assert.equal(gameState.brandDeals, 1);
 });
 
-test('three-round real career permits recurring brands and maintains accounting after every response', () => {
+test('six-round real career permits recurring brands and maintains accounting after every response', () => {
   resetGame(); chooseCreator('entertainment'); chooseContent('comedy');
   const session = createEventSession({ rng: () => 0 });
-  for (let round = 1; round <= 3; round++) {
+  for (let round = 1; round <= GAME_CONFIG.rounds; round++) {
     publishContent({ rng: () => 0.9 }); applyNextRoundPenalty({ rng: () => 0.9 }); applyOperation('hold');
     let event = session.begin();
     while (event) {
       session.resolve(event, event.type === 'brand' ? 'accept' : 'fight'); accounting();
       event = session.next();
     }
-    session.finish(); if (round < 3) advanceRound();
+    session.finish(); if (round < GAME_CONFIG.rounds) advanceRound();
   }
   assert.ok(gameState.brandDeals >= 2);
-  for (let round = 1; round <= 3; round++) {
+  for (let round = 1; round <= GAME_CONFIG.rounds; round++) {
     const records = gameState.eventHistory.filter(e => e.round === round);
-    assert.ok(records.length <= (round === 3 ? 2 : 1));
+    assert.equal(records.length, GAME_CONFIG.events.limitsByRound[round - 1]);
     assert.equal(new Set(records.map(e => e.type)).size, records.length);
   }
 });
@@ -269,10 +269,10 @@ function withDialog(run) {
 test('controller completes each no-event round once, including consecutive empty rounds', () => withDialog(() => {
   setup({ views: 10000 }); let completions = 0;
   const controller = createEventsController({ rng: () => 0.99, onComplete: () => { completions++; } });
-  for (let round = 1; round <= 3; round++) {
+  for (let round = 1; round <= GAME_CONFIG.rounds; round++) {
     controller.start(); controller.start();
     assert.equal(completions, round);
-    if (round < 3) nextRound(1000);
+    if (round < GAME_CONFIG.rounds) nextRound(1000);
   }
 }));
 
@@ -299,7 +299,7 @@ test('controller double clicks cannot duplicate payments or skip the second even
 test('GAME_CONFIG.events is the single event balance source', () => {
   const events = GAME_CONFIG.events;
   assert.equal(events.rulesVersion, 'events-v1');
-  assert.deepEqual([...events.limitsByRound], [1, 1, 2]);
+  assert.deepEqual([...events.limitsByRound], [1, 1, 2, 2, 2, 2]);
   assert.equal(events.limitsByRound.length, GAME_CONFIG.rounds);
   for (const legacy of ['maxPerGame', 'friendlyThreshold', 'friendlySentiment', 'otherSentiment']) {
     assert.equal(Object.hasOwn(events.brand, legacy), false, legacy);
