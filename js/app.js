@@ -1,3 +1,5 @@
+import {logo,inbox,trends,stats} from './studio.js';
+document.querySelector('.brand').innerHTML=logo;
 import { SCREEN_FLOW } from './config.js';
 import { gameState, resetGame } from './state.js';
 import { advanceRound } from './features/operations/logic.js';
@@ -21,7 +23,7 @@ export function navigate(phase) {
   // A new day starts on the planning screen: remember its numbers, then show the day card once.
   const newDay = phase === 'trends' && markDayStart();
   renderScreen();
-  if (newDay) showDayCard();
+  if (newDay) document.querySelector('.hot.h0 span').textContent=gameState.currentRound===6?'Last day · Trends':'Trends';
 }
 
 function refreshSelection(action, key) {
@@ -41,7 +43,8 @@ function restart(phase) {
 }
 
 const actions = {
-  start: () => showOnboarding(0, { fromGuide: false }),
+  start: () => navigate('creator'),
+  Trends: trends, Stats: stats, Inbox: inbox, Create: () => {hideModal();navigate('content')}, 
   'onboard-next': () => showOnboarding(onboardingStep() + 1),
   'onboard-back': () => showOnboarding(onboardingStep() - 1),
   'onboard-done': () => { hideModal(); navigate('creator'); },

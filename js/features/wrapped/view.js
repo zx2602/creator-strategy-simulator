@@ -1,3 +1,4 @@
+import {pic} from '../../studio.js';
 import { GAME_CONFIG } from '../../config.js';
 import { gameState } from '../../state.js';
 import { icon, number, compact, money, badge, art, button, intro, renderStat, progress } from '../../shared/ui.js';
@@ -27,12 +28,12 @@ export function renderWrapped() {
   }).join('');
   return `${intro(`${creator.shortName.toUpperCase()} · DAYS 1–${GAME_CONFIG.rounds}`, 'Creator Wrapped', '', badge('YOUR ENDING', 'purple'))}
     <section class="wrapped-sheet panel"><div class="wrapped-layout">
-      <div class="persona-panel"><div class="persona-card flip-card"><span class="eyebrow">You became</span><div class="wrapped-portrait">${art(gameState.creatorType)}<span>${icon(personaIcon[persona.key])}</span></div><h2>${persona.name}</h2><p class="persona-tagline">${persona.subtitle}</p>${strengths ? `<div class="strengths" aria-label="Operating strengths">${strengths}</div>` : ''}</div></div>
+      <div class="persona-panel"><div class="persona-card flip-card"><span class="eyebrow">You became</span><div class="wrapped-portrait">${pic(gameState.creatorType)}<span>${icon(personaIcon[persona.key])}</span></div><h2>${persona.name}</h2><p class="persona-tagline">${persona.subtitle}</p>${strengths ? `<div class="strengths" aria-label="Operating strengths">${strengths}</div>` : ''}</div></div>
       <div class="wrapped-record">
         <div class="wrapped-stats stagger">${renderStat('Total views', compact(summary.totalViews))}${renderStat('Followers', number(summary.followers))}${renderStat('Final budget', money(summary.budget))}${renderStat('Sentiment', `${gameState.sentiment}/100`)}</div>
-        <h3 class="wrapped-h">How close was each ending?</h3>${renderPersonaScores(persona)}
+        
         <div class="career-timeline">${days}</div>
-        <details class="more"><summary>More stats and how the ending is picked</summary>
+        <details class="more"><summary>More stats and how the ending is picked</summary>${renderPersonaScores(persona)}
           <dl class="record-details"><div><dt>Follower conversion</dt><dd>${(summary.conversion * 100).toFixed(2)}%</dd></div><div><dt>Funding efficiency</dt><dd>${summary.efficiency === null ? 'No spend' : `${Math.round(summary.efficiency)} views per $1`}</dd></div><div><dt>Total spent</dt><dd>${money(gameState.totalSpent)}</dd></div><div><dt>Brand revenue / deals</dt><dd>${money(gameState.brandRevenue)} / ${gameState.brandDeals}</dd></div><div><dt>Controversies</dt><dd>${gameState.controversies}</dd></div><div><dt>Best content lane</dt><dd>${renderBestLane(summary.bestLane)}</dd></div></dl>
           <p>${persona.description} Each score uses your views, followers, budget, brand revenue, conversion, sentiment and controversies. Your ending is the score that beats a typical career by the most.</p>
         </details>

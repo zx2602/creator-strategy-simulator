@@ -1,3 +1,4 @@
+import {pic} from '../../studio.js';
 import { GAME_CONFIG } from '../../config.js';
 import { gameState } from '../../state.js';
 import { icon, number, compact, money, art, button, intro, renderStat, fitLabel, delta, deltaChip, mark } from '../../shared/ui.js';
@@ -34,13 +35,13 @@ export function renderPerformance() {
   const yesterday = gameState.currentRound > 1 ? organicOn(gameState.currentRound - 1) : null;
   const compare = yesterday ? `${delta(perf.organicViews - yesterday)} <small>vs Day ${gameState.currentRound - 1} (${compact(yesterday)})</small>` : '<small>Your first post</small>';
   return `${intro(`DAY ${gameState.currentRound} · RESULTS`, 'Your video is live.')}
-    <section class="performance-panel panel pop-in"><div class="performance-layout"><div class="video-preview ${content.color}"><div class="pixel-phone"><div class="phone-notch"></div>${art(gameState.creatorType)}<span class="phone-label">${content.shortName.toUpperCase()}</span><span class="phone-play">${icon('play')}</span></div></div>
+    <section class="performance-panel panel pop-in"><div class="performance-layout"><div class="video-preview ${content.color}"><div class="pixel-phone"><div class="phone-notch"></div>${pic('v_'+gameState.currentContent)}<span class="phone-label">${content.shortName.toUpperCase()}</span><span class="phone-play">${icon('play')}</span></div></div>
       <div class="performance-copy"><span class="tier-badge ${copy.tone}">${icon('spark')} ${perf.label.toUpperCase()}</span><h2>${copy.title}</h2>
         <div class="big-number"><label>Views</label><strong>${number(perf.organicViews)}</strong><span>${compare}</span></div>
         <div class="performance-stats"><div class="stat-card"><label>New followers</label><strong>+${number(perf.followers)}</strong></div><div class="stat-card"><label>Performance score</label><strong>${score(perf.performanceScore)}</strong></div></div>
         <details class="more"><summary>What shapes this score?</summary><p>Trend, audience interest, your creator fit, competition and your polish bonus.</p></details>
       </div></div></section>
-    <div class="screen-actions">${button(`MAKE MY MOVE ${icon('play')}`, 'to-operation')}</div>`;
+    <div class="screen-actions">${button(`Pick a move ${icon('play')}`, 'to-operation')}</div>`;
 }
 
 export function renderOperation() {

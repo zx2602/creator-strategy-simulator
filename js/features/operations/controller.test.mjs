@@ -39,7 +39,7 @@ beforeEach(() => {
     showModal() { this.open = true; }, close() { this.open = false; },
     addEventListener(name, handler) { listeners[`${key}:${name}`] = handler; },
   }]));
-  globalThis.document = {
+  globalThis.document = { body: { dataset: {} },
     activeElement: focusTarget,
     querySelector: key => nodes[key] ?? focusTarget,
     addEventListener(name, handler) { listeners[`document:${name}`] = handler; },

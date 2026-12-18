@@ -15,7 +15,7 @@ const nodes = Object.fromEntries(['#main', '#hud', '#game-dialog', '#dialog-cont
   querySelector: () => focusTarget,
   showModal() { this.open = true; }, close() { this.open = false; },
 }]));
-globalThis.document = { querySelector: key => nodes[key], activeElement: focusTarget };
+globalThis.document = { body: { dataset: {} }, querySelector: key => nodes[key], activeElement: focusTarget };
 globalThis.window = { scrollTo() {} };
 
 try {
@@ -31,7 +31,8 @@ try {
   for (let round = 1; round <= GAME_CONFIG.rounds; round++) {
     for (const phase of ['trends', 'content']) {
       gameState.phase = phase; renderScreen();
-      assert.match(nodes['#main'].innerHTML, /<h1/);
+      assert.match(nodes['#main'].innerHTML, phase === 'trends' ? /data-action="Create"/ : /data-action="select-content"/);
+      assert.equal(document.body.dataset.time, ['day', 'sunset', 'night'][Math.floor((round - 1) / 2)]);
       assert.equal(nodes['#hud'].hidden, false);
     }
     publishPrototypeContent();

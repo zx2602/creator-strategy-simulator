@@ -1,4 +1,10 @@
-# Creator Strategy Simulator · Creator Life
+# Creator Life · Pixel Studio
+
+[Play the six-round prototype](https://creator-life-studio.heatherma1026.chatgpt.site/)
+
+Branch from `feature/pixel-studio` for studio changes. Run `npm start` and open http://127.0.0.1:4173/. Run `npm run check` to test and `npm run build` to regenerate dist/.
+
+Edit `js/studio.js` for the bedroom, creator picker, post selector and HUD, `studio.css` for styling, and `js/app.js` for click handling. The sprite sheets are `a.png` and `b.png`. The bedroom changes every two rounds using `day.png`, `sunset.png` and `night.png`.
 
 An original pixel-style browser life simulator built with HTML, CSS, and JavaScript. Choose a creator, read a changing fictional market, publish content, and decide whether to Promote, Optimize, Pivot, or Hold across six rounds. Creator Wrapped records the resulting career.
 
