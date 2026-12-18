@@ -24,18 +24,18 @@ export function renderWrapped() {
     const posts = gameState.campaignHistory.filter(post => post.round === round);
     const post = posts.at(-1);
     if (!post) return '';
-    return `<article><span>DAY ${round}</span>${icon(GAME_CONFIG.content[post.content].icon)}<strong>${GAME_CONFIG.content[post.content].shortName}</strong><small>${GAME_CONFIG.actions[post.action]?.name ?? 'Published'} · ${compact(posts.reduce((sum, item) => sum + item.views, 0))} views</small></article>`;
+    return `<article><span>DAY ${round}</span>${pic('v_' + post.content)}<strong>${posts.length > 1 ? GAME_CONFIG.content[posts[0].content].shortName + ' → ' : ''}${GAME_CONFIG.content[post.content].shortName}</strong><small>${GAME_CONFIG.actions[post.action]?.name ?? 'Published'} · ${compact(posts.reduce((sum, item) => sum + item.views, 0))} views</small></article>`;
   }).join('');
   return `${intro(`${creator.shortName.toUpperCase()} · DAYS 1–${GAME_CONFIG.rounds}`, 'Creator Wrapped', '', badge('YOUR ENDING', 'purple'))}
     <section class="wrapped-sheet panel"><div class="wrapped-layout">
-      <div class="persona-panel"><div class="persona-card flip-card"><span class="eyebrow">You became</span><div class="wrapped-portrait">${pic(gameState.creatorType)}<span>${icon(personaIcon[persona.key])}</span></div><h2>${persona.name}</h2><p class="persona-tagline">${persona.subtitle}</p>${strengths ? `<div class="strengths" aria-label="Operating strengths">${strengths}</div>` : ''}</div></div>
+      <div class="persona-panel"><div class="persona-card flip-card"><span class="eyebrow">You became</span><div class="wrapped-portrait">${pic(gameState.creatorType)}<span>${pic('ending_' + persona.key)}</span></div><h2>${persona.name}</h2><p class="persona-tagline">${persona.subtitle}</p>${strengths ? `<div class="strengths" aria-label="Operating strengths">${strengths}</div>` : ''}</div></div>
       <div class="wrapped-record">
         <div class="wrapped-stats stagger">${renderStat('Total views', compact(summary.totalViews))}${renderStat('Followers', number(summary.followers))}${renderStat('Final budget', money(summary.budget))}${renderStat('Sentiment', `${gameState.sentiment}/100`)}</div>
         
         <div class="career-timeline">${days}</div>
-        <details class="more"><summary>More stats and how the ending is picked</summary>${renderPersonaScores(persona)}
+        <details class="more"><summary>Detailed career report</summary>${renderPersonaScores(persona)}
           <dl class="record-details"><div><dt>Follower conversion</dt><dd>${(summary.conversion * 100).toFixed(2)}%</dd></div><div><dt>Funding efficiency</dt><dd>${summary.efficiency === null ? 'No spend' : `${Math.round(summary.efficiency)} views per $1`}</dd></div><div><dt>Total spent</dt><dd>${money(gameState.totalSpent)}</dd></div><div><dt>Brand revenue / deals</dt><dd>${money(gameState.brandRevenue)} / ${gameState.brandDeals}</dd></div><div><dt>Controversies</dt><dd>${gameState.controversies}</dd></div><div><dt>Best content lane</dt><dd>${renderBestLane(summary.bestLane)}</dd></div></dl>
-          <p>${persona.description} Each score uses your views, followers, budget, brand revenue, conversion, sentiment and controversies. Your ending is the score that beats a typical career by the most.</p>
+          <p>${persona.description} Your ending is based on the score that exceeds its typical-career baseline by the most.</p>
         </details>
       </div></div></section>
     <div class="screen-actions">${button('SAVE CAREER RECORD', 'export-record', '')}${button(`${icon('play')} PLAY AGAIN`, 'restart')}</div>`;

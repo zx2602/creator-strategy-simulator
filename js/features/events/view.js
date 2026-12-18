@@ -1,3 +1,4 @@
+import { pic } from '../../studio.js';
 import { GAME_CONFIG } from '../../config.js';
 import { icon, button, money, number, escapeHTML, deltaChip } from '../../shared/ui.js';
 import { showModal } from '../../shared/modal.js';
@@ -19,7 +20,7 @@ export function previewEvent(type) {
 export function renderEvent(event) {
   const brand = event.type === 'brand';
   if (brand) {
-    showModal(`${icon('mail', 'title-icon')} ${escapeHTML(event.brandName)}`, `<section class="event-card brand-card"><p>✉ &nbsp; ${escapeHTML(event.description)}</p>${brandTiles({ offer: event.offer, fitKey: event.fit })}<div class="dialog-actions">${button('ACCEPT', 'event-accept')}${button('Decline  ♥ +2', 'event-reject', '')}</div></section>`,
+    showModal(`${escapeHTML(event.brandName)}`, `<section class="event-card brand-card">${pic('inbox', 'event-art')}<p>${escapeHTML(event.description)}</p>${brandTiles({ offer: event.offer, fitKey: event.fit })}<div class="dialog-actions">${button('ACCEPT', 'event-accept')}${button('Decline  ♥ +2', 'event-reject', '')}</div></section>`,
       { closeable: false, eyebrow: `DAY ${event.round} · SURPRISE` });
     return;
   }
@@ -30,10 +31,10 @@ export function renderEvent(event) {
     ['IGNORE', 'event-ignore', '', sentiment(responses.ignore.sentiment)],
     ['APOLOGIZE', 'event-apologize', 'yellow', `${sentiment(responses.apologize.sentiment)}${event.round < GAME_CONFIG.rounds ? ', −6 score tomorrow' : ''}`],
   ];
-  showModal(`${icon('chat', 'title-icon')} Comment storm!`, `<section class="event-card"><blockquote class="event-comment">${event.source === 'brand'
+  showModal(`Comment storm!`, `<section class="event-card">${pic('comment', 'event-art')}<blockquote class="event-comment">${event.source === 'brand'
     ? `“${escapeHTML(event.brandName)}? This sponsorship feels different from your usual posts.”`
     : '“This post is getting attention, but I don’t agree with the message.”'}</blockquote>
-    <blockquote>Anyone else seeing this?</blockquote><div class="event-choices">${choices.map(([label, action, tone, effect]) => `<div class="event-choice">${button(label, action, tone)}<small>${effect}</small></div>`).join('')}</div></section>`,
+    <div class="event-choices">${choices.map(([label, action, tone, effect]) => `<div class="event-choice">${button(label, action, tone)}<small>${effect}</small></div>`).join('')}</div></section>`,
   { closeable: false, eyebrow: `DAY ${event.round} · ${event.source === 'brand' ? 'SPONSOR BACKLASH' : 'BACKLASH'}` });
 }
 

@@ -6,6 +6,7 @@ import { chooseContent, advanceRound } from './logic.js';
 import { renderPerformance, renderOperation, renderOperationDialog } from './view.js';
 import { renderScreen } from '../../shared/render.js';
 import { hideModal } from '../../shared/modal.js';
+import { toggleMetric, closeMetric } from '../../studio.js';
 
 let nodes, listeners, saved, controller, randomCalls;
 const target = dataset => ({ dataset });
@@ -32,8 +33,8 @@ beforeEach(() => {
   resetGame();
   saved = Object.fromEntries(['document', 'window', 'history'].map(key => [key, globalThis[key]]));
   listeners = {};
-  const focusTarget = { focus() {}, isConnected: true };
-  nodes = Object.fromEntries(['#main', '#hud', '#game-dialog', '#dialog-content', '#toast', '.brand'].map(key => [key, {
+  const focusTarget = { focus() {}, isConnected: true, setAttribute() {} };
+  nodes = Object.fromEntries(['#main', '#hud', '#game-dialog', '#dialog-content', '#toast', '.brand', '#metric-popover'].map(key => [key, {
     innerHTML: '', hidden: false, open: false, dataset: {}, focus() {},
     querySelector: () => focusTarget,
     showModal() { this.open = true; }, close() { this.open = false; },
@@ -42,6 +43,7 @@ beforeEach(() => {
   globalThis.document = { body: { dataset: {} },
     activeElement: focusTarget,
     querySelector: key => nodes[key] ?? focusTarget,
+    querySelectorAll: () => [],
     addEventListener(name, handler) { listeners[`document:${name}`] = handler; },
   };
   globalThis.window = { scrollTo() {}, addEventListener() {} };
@@ -72,12 +74,14 @@ test('publish uses the real engine once; renders never regenerate organic views'
   assert.equal(randomCalls, 1);
   assert.deepEqual(gameState, before);
   assert.match(nodes['#main'].innerHTML, /72\.40/);
-  assert.match(nodes['#hud'].innerHTML, /500/);
+  assert.doesNotMatch(nodes['#hud'].innerHTML, /\$500/);
+  toggleMetric('budget'); assert.match(nodes['#metric-popover'].innerHTML, /\$500/);
+  closeMetric(); assert.equal(nodes['#metric-popover'].hidden, true);
   assert.doesNotMatch(visibleText(renderPerformance() + renderOperation()), /sample|prototype|illustrative|phase 1/i);
   accounting();
 });
 
-test('all four tiers have distinct descriptions and display the actual score', () => {
+test('all four tiers display their distinct labels and preserve the score in details', () => {
   publish();
   const titles = [];
   for (const label of ['Cold Start', 'Average Start', 'Good Start', 'Breakout Start']) {
@@ -85,7 +89,8 @@ test('all four tiers have distinct descriptions and display the actual score', (
     const html = renderPerformance();
     assert.ok(html.includes(label.toUpperCase()));
     assert.match(html, /72\.40/);
-    titles.push(html.match(/<h2>(.*?)<\/h2>/s)[1]);
+    titles.push(html.match(/<span class="tier-badge[^>]*>(.*?)<\/span>/s)[1]);
+    assert.match(html, /<details class="more"><summary>Performance details/);
   }
   assert.equal(new Set(titles).size, 4);
 });
@@ -105,7 +110,9 @@ test('promotion tier changes refresh exact deltas; confirmation commits once and
   assert.equal(gameState.totalViews, before.totalViews + views);
   assert.equal(gameState.followers, before.followers + followers);
   assert.equal(gameState.budget, 350);
-  assert.match(nodes['#hud'].innerHTML, /350/);
+  assert.doesNotMatch(nodes['#hud'].innerHTML, /\$350/);
+  toggleMetric('budget'); assert.match(nodes['#metric-popover'].innerHTML, /\$350/);
+  closeMetric();
   assert.match(dialog(), /Current post total:|Career total:/);
   assert.doesNotMatch(visibleText(dialog()), /sample|prototype|illustrative|phase 1/i);
   const after = state(); confirm();

@@ -1,7 +1,4 @@
 import { gameState } from '../state.js';
-import { updateHUD } from './hud.js';
-import { renderStart, stepTrack } from './shell.js';
-import { renderCreator, renderTrends, renderContent } from '../features/creator-market/view.js';
 import { renderPerformance, renderOperation } from '../features/operations/view.js';
 import { renderWrapped } from '../features/wrapped/view.js';
 

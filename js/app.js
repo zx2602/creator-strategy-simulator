@@ -1,5 +1,5 @@
-import {logo,inbox,trends,stats} from './studio.js';
-document.querySelector('.brand').innerHTML=logo;
+import { logo, inbox, trends, toggleMetric, closeMetric, resetStudio } from './studio.js';
+document.querySelector('.brand').innerHTML = '<span aria-hidden="true">⌂</span><span class="sr-only">Creator Life home</span>';
 import { SCREEN_FLOW } from './config.js';
 import { gameState, resetGame } from './state.js';
 import { advanceRound } from './features/operations/logic.js';
@@ -20,10 +20,9 @@ export function navigate(phase) {
   if (['performance', 'operation'].includes(phase) && !gameState.currentPerformance) phase = 'content';
   gameState.phase = phase;
   history.replaceState({ phase }, '', `#${phase}`);
-  // A new day starts on the planning screen: remember its numbers, then show the day card once.
-  const newDay = phase === 'trends' && markDayStart();
+  // A new day starts at the studio. The task banner recommends Trends again.
+  if (phase === 'trends') markDayStart();
   renderScreen();
-  if (newDay) document.querySelector('.hot.h0 span').textContent=gameState.currentRound===6?'Last day · Trends':'Trends';
 }
 
 function refreshSelection(action, key) {
@@ -37,6 +36,7 @@ const events = createEventsController({ renderScreen, onComplete: () => navigate
 function restart(phase) {
   resetGame();
   resetTrail();
+  resetStudio();
   operations.clearPending();
   events.reset();
   navigate(phase);
@@ -44,7 +44,9 @@ function restart(phase) {
 
 const actions = {
   start: () => navigate('creator'),
-  Trends: trends, Stats: stats, Inbox: inbox, Create: () => {hideModal();navigate('content')}, 
+  Trends: trends, Inbox: inbox, Create: () => { hideModal(); navigate('content'); },
+  metric: target => toggleMetric(target.dataset.key),
+  'close-metric': closeMetric, 
   'onboard-next': () => showOnboarding(onboardingStep() + 1),
   'onboard-back': () => showOnboarding(onboardingStep() - 1),
   'onboard-done': () => { hideModal(); navigate('creator'); },
@@ -60,6 +62,7 @@ const actions = {
 };
 
 document.addEventListener('click', event => {
+  if (!event.target.closest('.metric-rail')) closeMetric();
   const target = event.target.closest('[data-action]');
   if (!target || target.disabled) return;
   try { actions[target.dataset.action]?.(target); }
@@ -77,6 +80,10 @@ document.querySelector('#game-dialog').addEventListener('cancel', event => {
   else operations.clearPending();
 });
 
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !document.querySelector('#game-dialog').open) closeMetric();
+});
+
 // Hashes label the in-memory phase; browser Back cannot replay committed turns.
 window.addEventListener('hashchange', () => {
   history.replaceState({ phase: gameState.phase }, '', `#${gameState.phase}`);
@@ -84,4 +91,5 @@ window.addEventListener('hashchange', () => {
 
 resetGame();
 resetTrail();
+resetStudio();
 navigate('start');

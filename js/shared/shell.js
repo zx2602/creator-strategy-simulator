@@ -34,7 +34,7 @@ const statTiles = () => [['coin', 'Budget', 'Spend it to grow'], ['eye', 'Views'
 const tour = () => [
   { icon: 'trophy', title: `Become a creator in ${GAME_CONFIG.rounds} days.`, body: `<p>Every choice shapes which creator you become. At the end, <strong>Creator Wrapped</strong> shows one of four endings.</p><div class="tour-row">${endings()}</div>` },
   { icon: 'calendar', title: 'Each day has 3 steps.', body: `<ol class="tour-steps"><li>${icon('book')}<strong>Plan</strong><small>Read the market, pick a video</small></li><li>${icon('eye')}<strong>Results</strong><small>See who watched</small></li><li>${icon('tools')}<strong>Move</strong><small>Promote, polish, switch or wait</small></li></ol>` },
-  { icon: 'coin', title: 'Watch your 4 numbers.', body: `<div class="tour-stats">${statTiles()}</div><p>They stay at the top of the screen. <span class="delta up">▲ green</span> means up today, <span class="delta down">▼ red</span> means down.</p>` },
+  { icon: 'coin', title: 'Watch your 4 numbers.', body: `<div class="tour-stats">${statTiles()}</div><p>Tap the four icons beside the room to reveal your current numbers. The calendar shows your day.</p>` },
   { icon: 'mail', title: 'Surprises can happen.', body: `<p>After your move, a <strong>brand offer</strong> or a <strong>comment storm</strong> may appear. Your answer changes your numbers.</p><div class="tour-event"><div><label>Offer</label><strong>$240</strong></div><div><label>Fit</label><strong>Natural</strong></div><div><label>Risk</label><strong>Low</strong></div></div>` },
 ];
 let tourStep = 0;

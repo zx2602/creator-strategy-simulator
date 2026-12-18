@@ -1,49 +1,125 @@
-import {gameState as s} from './state.js';
-import {GAME_CONFIG as c} from './config.js';
-import {icon,compact,money,button} from './shared/ui.js';
-import {showModal} from './shared/modal.js';
-import {getMarket} from './features/creator-market/logic.js';
-const sprites={
- lifestyle:[741,874,171,163],knowledge:[936,864,180,169],entertainment:[1145,854,178,182],
- Trends:[458,636,72,50],Create:[590,636,72,50],Stats:[722,636,72,50],Inbox:[849,636,72,50],
- v_lifestyle:[52,809,127,131,1],v_study:[204,809,126,128,1],v_comedy:[355,809,119,128,1],v_beauty:[503,832,124,105,1]
+import { gameState as state } from './state.js';
+import { GAME_CONFIG as config } from './config.js';
+import { icon, number, money, button, escapeHTML } from './shared/ui.js';
+import { showModal } from './shared/modal.js';
+import { getMarket } from './features/creator-market/logic.js';
+
+const artworks = new Set([
+  'lifestyle', 'knowledge', 'entertainment', 'v_lifestyle', 'v_study', 'v_comedy', 'v_beauty',
+  'ending_viral', 'ending_controversy', 'ending_business', 'ending_sustainable', 'post',
+  'budget', 'views', 'followers', 'sentiment', 'trends', 'create', 'inbox',
+  'promote', 'optimize', 'pivot', 'hold', 'comment',
+]);
+
+// Original, locally hosted pixel illustrations. The same atlas supplies the whole studio.
+export function pic(key, className = '') {
+  const name = String(key).toLowerCase();
+  return `<img class="pic ${className}" src="${new URL('../assets/loft/' + (artworks.has(name) ? name : 'post') + '.webp', import.meta.url).href}" alt="" aria-hidden="true" draggable="false">`;
+}
+export const logo = '<span class="word">CREATOR<br>LIFE<span class="title-leaf" aria-hidden="true">✦</span></span>';
+
+let reviewedRound = null; // Interaction-only guidance; gameState remains the single career state.
+let openMetric = null;
+export function resetStudio() { reviewedRound = null; openMetric = null; }
+export function start() {
+  return `<section class="welcome"><div class="welcome-title"><h1>${logo}</h1><p>Six days to find your own kind of success.</p></div><div class="welcome-actions"><button type="button" class="go" data-action="start">START</button></div></section>`;
+}
+
+const shortTraits = {
+  lifestyle: 'Everyday storyteller',
+  knowledge: 'Curious educator',
+  entertainment: 'Born entertainer',
 };
-export function pic(key){
- const [x,y,w,h,b]=sprites[key];
- return '<i aria-hidden="true" class="pic" style="aspect-ratio:'+w+'/'+h+';background-image:url('+(b?'b':'a')+'.png);background-size:'+137400/w+'% auto;background-position:'+x*100/(1374-w)+'% '+y*100/(1145-h)+'%"></i>';
+export function creator() {
+  const selected = config.creators[state.creatorType];
+  return `<h1>Pick your style</h1><div class="avatars">${Object.entries(config.creators).map(([key, profile]) =>
+    `<button type="button" data-action="select-creator" data-key="${key}" aria-pressed="${state.creatorType === key}">${pic(key)}<strong>${profile.shortName}</strong><small>${shortTraits[key]}</small></button>`).join('')}</div>
+    ${selected ? `<div class="creator-fit"><span>Best fit</span><strong>${selected.bestFit}</strong></div><div class="ratings">${Object.entries(selected.stars).map(([label, n]) => `<div><span>${label}</span><b aria-label="${n} out of 5">${'★'.repeat(n)}<i>${'☆'.repeat(5-n)}</i></b></div>`).join('')}</div>` : ''}
+    <div class="postActions">${button('LET’S GO', 'confirm-creator', 'primary', !selected)}</div>`;
 }
-export const logo='<span class="word">CREATOR<br>LIFE <b>▶</b></span>';
-export function start(){
- return '<div class="welcome"><h1>'+logo+'</h1><button class="go" data-action="start">START</button></div>';
+
+const dock = ['Trends', 'Create', 'Inbox'];
+const reviewed = () => reviewedRound === state.currentRound;
+const nextAction = () => reviewed() ? 'Create' : 'Trends';
+const taskText = () => reviewed() ? 'Choose and publish your video.' : 'Check today’s trends before creating.';
+export function room() {
+  return `<section class="studio-room" aria-label="Your creator studio"><div class="room-controls"><p id="daily-task" class="daily-task" role="status">${taskText()}</p><nav class="dock" aria-label="Studio actions">${dock.map(key =>
+    `<button type="button" data-action="${key}" ${key === nextAction() ? 'class="recommended" aria-describedby="daily-task"' : ''}>${pic(key)}<span>${key}</span></button>`).join('')}</nav></div></section>`;
 }
-export function creator(){
- const o=c.creators[s.creatorType];
- return '<h1>Pick your style</h1><div class="avatars">'+Object.entries(c.creators).map(([key,a])=>'<button data-action="select-creator" data-key="'+key+'" aria-pressed="'+(s.creatorType===key)+'">'+pic(key)+a.shortName+'</button>').join('')+'</div>'+
- (o?'<div class="ratings">'+Object.entries(o.stars).map(([k,n])=>'<span>'+k+' <b>'+'★'.repeat(n)+'☆'.repeat(5-n)+'</b></span>').join('')+'</div><p>Best at '+o.bestFit+'</p>'+button('LET’S GO','confirm-creator'):'<p>Tap a creator to see strengths</p>');
+function updateRoomGuide() {
+  const task = document.querySelector('#daily-task');
+  if (!task) return;
+  task.textContent = taskText();
+  document.querySelectorAll('.dock button').forEach(el => {
+    const next = el.dataset.action === nextAction();
+    el.classList.toggle('recommended', next);
+    if (next) el.setAttribute('aria-describedby', 'daily-task');
+    else el.removeAttribute('aria-describedby');
+  });
 }
-const dock=['Trends','Create','Stats','Inbox'];
-export function room(){
- return '<div class="scene">'+['Trends','Create','Stats','Inbox'].map((k,i)=>'<button aria-label="'+k+'" class="hot h'+i+'" data-action="'+k+'"><span>'+k+'</span></button>').join('')+'</div><nav class="dock">'+dock.map(k=>'<button data-action="'+k+'">'+pic(k)+k+'</button>').join('')+'</nav>';
+
+const lanes = () => Object.entries(getMarket());
+const metrics = (key, market) => [
+  ['Trend', market.trend, 'trend'], ['Fit', config.creators[state.creatorType].fit[key], 'fit'],
+  ['Interest', market.interest, 'interest'], ['Competition', market.competition, 'crowd']
+];
+const meter = ([label, n, tone]) => `<div class="metric ${tone}"><span>${label}</span><i aria-hidden="true"><b style="width:${n}%"></b></i><strong>${n}</strong></div>`;
+export function content() {
+  const key = state.currentContent;
+  return `<div class="headline"><h1>New post</h1><button type="button" class="exit" aria-label="Back to studio" data-action="to-trends">×</button></div>
+    <div class="photos">${lanes().map(([id]) => `<button type="button" data-action="select-content" data-key="${id}" aria-pressed="${id === key}">${pic('v_' + id)}<strong>${config.content[id].shortName}</strong></button>`).join('')}</div>
+    ${key ? `<section class="content-metrics" aria-label="Market and fit"><div class="meters major">${metrics(key, getMarket()[key]).slice(0,2).map(meter).join('')}</div><div class="meters minor">${metrics(key, getMarket()[key]).slice(2).map(meter).join('')}</div></section>` : ''}
+    <div class="postActions">${button('Trends', 'Trends', '')}${button('Publish', 'publish', 'primary', !key)}</div>`;
 }
-const lanes=()=>Object.entries(getMarket());
-const metrics=(k,m)=>[['Trend',m.trend],['Crowd',m.competition],['Interest',m.interest],['Fit',c.creators[s.creatorType].fit[k]]];
-const meter=([label,n],i)=>'<div class="metric m'+i+'">'+label+'<i><b style="width:'+n+'%"></b></i>'+n+'</div>';
-export function content(){
- const k=s.currentContent;
- return '<div class="headline"><h1>New Post</h1><button class="exit" aria-label="Back to studio" data-action="to-trends">×</button></div><div class="photos">'+lanes().map(([key])=>'<button data-action="select-content" data-key="'+key+'" aria-pressed="'+(key===k)+'">'+pic('v_'+key)+c.content[key].shortName+'</button>').join('')+'</div>'+
- (k?'<section class="meters">'+metrics(k,getMarket()[k]).map(meter).join('')+'</section>':'')+'<div class="postActions">'+button('Trends','Trends','')+button('Publish','publish','primary',!k)+'</div>';
+export function trends() {
+  reviewedRound = state.currentRound;
+  updateRoomGuide();
+  const previous = state.currentRound > 1 ? getMarket(state.currentRound - 1) : null;
+  const changes = (key, m) => {
+    if (!previous) return '';
+    const d = m.trend - previous[key].trend;
+    return `<small class="trend-change ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '▲ +' + d : d < 0 ? '▼ ' + Math.abs(d) : '– 0'}</small>`;
+  };
+  showModal('Today’s trends', `<div class="market-table-wrap"><table class="market-table"><thead><tr><th scope="col">Lane</th><th scope="col" class="important">Trend</th><th scope="col" class="important">Fit</th><th scope="col">Interest</th><th scope="col">Competition</th></tr></thead><tbody>
+    ${lanes().map(([key, market]) => `<tr><th scope="row">${config.content[key].shortName}</th>${metrics(key, market).map(([, n, tone], i) => `<td class="${tone} ${i < 2 ? 'important' : ''}"><strong>${n}</strong>${i === 0 ? changes(key, market) : ''}<i style="width:${n}%"></i></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="market-hint">Higher trend, fit and interest help. Higher competition makes growth harder.</p>
+    <div class="dialog-actions">${button('Create a post', 'Create')}</div>`, { eyebrow: 'MARKET BRIEF' });
 }
-export function trends(){
- showModal('Today’s trends','<table><thead><tr><th></th><th>Trend</th><th>Crowd</th><th>Interest</th><th>Fit</th></tr></thead><tbody>'+lanes().map(([k,m])=>'<tr><th>'+c.content[k].shortName+'</th>'+metrics(k,m).map(([,n],i)=>'<td class="m'+i+'">'+n+'<i style="width:'+n+'%"></i></td>').join('')+'</tr>').join('')+'</tbody></table><p>High interest helps. A crowded lane is harder.</p>'+button('Create','Create'),{eyebrow:'Market • Day '+s.currentRound});
+export function inbox() {
+  const entries = state.eventHistory.slice().reverse();
+  showModal('Inbox', entries.length ? `<div class="message-list">${entries.map(event => `<article>${pic(event.type === 'brand' ? 'inbox' : 'comment')}<div><small>Day ${event.round}</small><strong>${escapeHTML(event.brandName || 'Comment storm')}</strong><span>${escapeHTML(event.response)}</span></div></article>`).join('')}</div>` : '<p>No messages yet. Offers and comments arrive after your daily move.</p>', { eyebrow: 'MESSAGES' });
 }
-export function inbox(){
- showModal('Inbox',s.eventHistory.length?s.eventHistory.map(e=>'<p>Day '+e.round+' · '+(e.brandName||'Comment storm')+' · '+e.response+'</p>').join(''):'<p>No messages yet. Check after your move.</p>',{eyebrow:'Messages'});
+
+const metricData = () => [
+  { key: 'budget', label: 'Budget', value: money(state.budget), detail: 'Available to spend' },
+  { key: 'views', label: 'Views', value: number(state.totalViews), detail: 'Career total' },
+  { key: 'followers', label: 'Followers', value: number(state.followers), detail: 'Your audience' },
+  { key: 'sentiment', label: 'Sentiment', value: state.sentiment + ' / 100', detail: 'Audience trust' },
+];
+export function hud() {
+  const el = document.querySelector('#hud');
+  el.hidden = ['creator', 'start'].includes(state.phase);
+  openMetric = null;
+  el.innerHTML = el.hidden ? '' : `<div class="calendar-card" aria-label="Day ${state.currentRound} of ${config.rounds}"><div class="calendar-rings" aria-hidden="true"><i></i><i></i></div><span>DAY</span><strong>${state.currentRound}</strong><small>OF ${config.rounds}</small></div>
+    <aside class="metric-rail" aria-label="Career stats">${metricData().map(({key,label}) => `<button type="button" class="metric-button" data-action="metric" data-key="${key}" aria-label="${label}" title="${label}" aria-controls="metric-popover" aria-expanded="false">${pic(key)}<span class="metric-tooltip" aria-hidden="true">${label}</span></button>`).join('')}<div class="metric-popover" id="metric-popover" hidden role="status"></div></aside>`;
 }
-export function stats(){
- showModal('Your stats','<div class="ratings">'+[['Budget',money(s.budget)],['Views',s.totalViews],['Followers',s.followers],['Sentiment',s.sentiment+'/100'],['Deals',s.brandDeals],['Backlash',s.controversies]].map(([k,n])=>'<span>'+k+' <b>'+n+'</b></span>').join('')+'</div>',{eyebrow:'Day '+s.currentRound+' / 6'});
+export function closeMetric() {
+  if (!openMetric) return;
+  const popover = document.querySelector('#metric-popover');
+  if (popover) { popover.hidden = true; popover.innerHTML = ''; }
+  document.querySelectorAll('.metric-button').forEach(el => el.setAttribute('aria-expanded', 'false'));
+  openMetric = null;
 }
-export function hud(){
- const el=document.querySelector('#hud');
- el.hidden=['creator','start'].includes(s.phase);
- el.innerHTML=el.hidden?'':'<button data-action="Stats" class="numbers">'+[['calendar','Day '+s.currentRound+'/6','Day'],['coin',money(s.budget),'Budget'],['eye',compact(s.totalViews),'Views'],['people',compact(s.followers),'Followers'],['heart',s.sentiment,'Sentiment']].map(([i,n,t])=>'<span title="'+t+'" aria-label="'+t+' '+n+'">'+icon(i)+n+'</span>').join('')+'</button>';
+export function toggleMetric(key) {
+  if (openMetric === key) { closeMetric(); return; }
+  const item = metricData().find(m => m.key === key);
+  if (!item) return;
+  closeMetric();
+  openMetric = key;
+  const popover = document.querySelector('#metric-popover');
+  popover.innerHTML = `<div class="metric-popover-title"><span>${item.label}</span><button type="button" data-action="close-metric" aria-label="Close ${item.label}">×</button></div><strong>${item.value}</strong><small>${item.detail}</small>`;
+  popover.hidden = false;
+  document.querySelector(`.metric-button[data-key="${key}"]`)?.setAttribute('aria-expanded', 'true');
 }
+// Compatibility export for the older feature lab. The live studio has individual buttons only.
+export function stats() { toggleMetric('budget'); }
