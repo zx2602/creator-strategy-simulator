@@ -11,6 +11,7 @@ This review branch is based on `feature/pixel-studio`. It preserves the six-day 
 - Per-day Trends → Create guidance; reviewing the market highlights the next action.
 - Prioritized market, performance, strategy and Wrapped information. Detailed numbers remain available on demand.
 - All assets are local under `assets/loft/`; `npm run build` does not require the older sprite sheets.
+- Original looped cozy instrumental score and soft button sounds generated locally with Web Audio. Music starts after the first control activation, continues across the six days, and pauses in background tabs. Separate music and sound-effect toggles beside the guide remember the player’s settings.
 
 Run `npm start` and open http://127.0.0.1:4173/. Run `npm run check` and `npm run build` before deployment.
 

@@ -242,3 +242,14 @@ button:active:not(:disabled) { transform:translateY(1px); }
 .operation-card.choice { border-width:1px; }
 .operation-benefit:empty { display:none; }
 .record-details>div {border-bottom:1px solid #dccfb7; }
+
+/* Persistent audio switches share the compact utility area with the guide. */
+.utility-controls { display:flex; align-items:center; gap:8px; pointer-events:none; }
+.utility-controls > button { pointer-events:auto; }
+.sound-button { position:relative; display:grid; place-items:center; width:42px; height:42px; padding:0; border:var(--rim); border-radius:9px; background:var(--glass); box-shadow:var(--lift); color:var(--ink); }
+.sound-button [aria-hidden] { font:700 23px/1 system-ui; }
+.sound-button[data-sound-toggle=effects] [aria-hidden] { font:700 11px/1 var(--font-body); letter-spacing:.04em; }
+.sound-button[aria-pressed=false] { background:#ded3c0; color:#807466; }
+.sound-button[aria-pressed=false]::after { content:''; position:absolute; width:28px; height:2px; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-40deg); background:#96644f; border-radius:2px; }
+.utility-controls .guide-button { flex-shrink:0; }
+@media (max-width:700px) { .utility-controls { gap:6px; } .sound-button { width:35px; height:35px; } .sound-button [aria-hidden] { font-size:20px; } .sound-button[data-sound-toggle=effects] [aria-hidden] { font-size:10px; } }

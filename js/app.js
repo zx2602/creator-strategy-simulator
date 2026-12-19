@@ -12,6 +12,9 @@ import { renderScreen } from './shared/render.js';
 import { hideModal, showFeedback } from './shared/modal.js';
 import { showGuide, showRestartDialog, showOnboarding, onboardingStep, showDayCard } from './shared/shell.js';
 import { markDayStart, resetTrail } from './shared/trail.js';
+import { createGameAudio } from './shared/audio.js';
+
+createGameAudio();
 
 // Integration owns phase transitions; feature controllers own their interactions.
 export function navigate(phase) {

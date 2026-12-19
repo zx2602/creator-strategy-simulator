@@ -25,7 +25,11 @@
         <img src="assets/icons/favicon.svg" width="38" height="38" alt="">
         <span>CREATOR LIFE</span>
       </a>
-      <button class="guide-button" type="button" data-action="guide"><span aria-hidden="true">?</span><span class="sr-only">How to play</span></button>
+      <div class="utility-controls" aria-label="Game settings">
+        <button class="sound-button" type="button" data-sound-toggle="music" aria-label="Background music" aria-pressed="true" title="Music: on"><span aria-hidden="true">♫</span></button>
+        <button class="sound-button" type="button" data-sound-toggle="effects" aria-label="Click sound effects" aria-pressed="true" title="Sound effects: on"><span aria-hidden="true">SFX</span></button>
+        <button class="guide-button" type="button" data-action="guide"><span aria-hidden="true">?</span><span class="sr-only">How to play</span></button>
+      </div>
     </header>
     <div id="hud" hidden></div>
     <main id="main" tabindex="-1"></main>
