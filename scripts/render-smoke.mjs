@@ -58,7 +58,7 @@ try {
     assert.equal(JSON.stringify(gameState), before);
     assert.match(nodes['#dialog-content'].innerHTML, /DIALOG PREVIEW ONLY/);
   }
-  console.log('Render checks passed: seven screens, three rounds, all action dialogs, HUD, and non-mutating event previews.');
+  console.log('Render checks passed: seven screens, six rounds, all action dialogs, HUD, and non-mutating event previews.');
 } finally {
   resetGame();
   if (previousDocument === undefined) delete globalThis.document; else globalThis.document = previousDocument;

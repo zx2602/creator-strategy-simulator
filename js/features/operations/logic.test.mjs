@@ -19,7 +19,7 @@ const followerMultipliers = { lifestyle: 1, knowledge: 1.2, entertainment: 0.9 }
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
 
 for (const [creatorType, rounds] of Object.entries(scores)) {
-  rounds.forEach((row, index) => row.forEach((expected, column) => {
+  [...rounds, ...rounds].forEach((row, index) => row.forEach((expected, column) => {
     const round = index + 1;
     const contentKey = lanes[column];
     test(`${creatorType} / ${contentKey} / round ${round}`, () => {
@@ -130,7 +130,7 @@ test('shared-state defaults and prototype behavior remain compatible; calculatio
 test('invalid calculation inputs fail before RNG is consumed', () => {
   const options = { creatorType: 'knowledge', contentKey: 'study', round: 1, optimizationBonus: 0, rng: () => { throw new Error('Unexpected RNG call'); } };
   for (const invalid of [
-    { creatorType: 'missing' }, { contentKey: 'missing' }, { round: 0 }, { round: 4 }, { round: 1.5 },
+    { creatorType: 'missing' }, { contentKey: 'missing' }, { round: 0 }, { round: 7 }, { round: 1.5 },
     { optimizationBonus: NaN }, { optimizationBonus: Infinity },
   ]) assert.throws(() => calculatePerformance({ ...options, ...invalid }), /available|finite/);
   for (const score of [NaN, Infinity, -Infinity]) assert.throws(() => classifyPerformanceTier(score), /finite/);

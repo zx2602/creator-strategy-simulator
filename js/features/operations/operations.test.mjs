@@ -296,7 +296,7 @@ test('invalid round/publication and inconsistent accounting fail before shared w
   atomicFailure(() => publishContent({ rng: () => NaN }), /RNG/);
   gameState.currentRound = 2;
   atomicFailure(() => publishContent(), /previous round/);
-  gameState.currentRound = 4;
+  gameState.currentRound = 7;
   atomicFailure(() => publishContent(), /available round/);
   resetGame(); start(); gameState.totalViews++;
   atomicFailure(() => applyOperation('hold'), /accounting/);
@@ -306,16 +306,16 @@ test('invalid round/publication and inconsistent accounting fail before shared w
 
 for (const creator of ['lifestyle', 'knowledge', 'entertainment']) {
   for (const action of ['promote', 'optimize', 'pivot', 'hold']) {
-    test(`three-round ${creator} career using ${action} preserves accounting at every step`, () => {
+    test(`six-round ${creator} career using ${action} preserves accounting at every step`, () => {
       gameState.creatorType = creator;
       chooseContent('study');
       const stateKeys = Object.keys(gameState);
-      for (let round = 1; round <= 3; round++) {
+      for (let round = 1; round <= 6; round++) {
         publishContent({ rng: () => 0.5 }); accounting();
-        const choice = action === 'optimize' && round === 3 ? 'hold' : action;
+        const choice = canOperate(action, 150) ? action : 'hold';
         const pivotKey = gameState.currentContent === 'beauty' ? 'study' : 'beauty';
         applyOperation(choice, 150, pivotKey, { rng: () => 0.25 }); accounting();
-        assert.equal(advanceRound(), round < 3);
+        assert.equal(advanceRound(), round < 6);
         assert.deepEqual(Object.keys(gameState), stateKeys);
       }
     });

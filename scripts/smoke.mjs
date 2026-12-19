@@ -13,7 +13,8 @@ const assertAccounting = () => {
   assert.ok(gameState.sentiment >= 0 && gameState.sentiment <= 100);
 };
 
-// A full three-day career per identity; all four operations are exercised.
+// A full six-day career per identity; all four operations are exercised.
+assert.equal(GAME_CONFIG.rounds, 6);
 for (const creator of Object.keys(GAME_CONFIG.creators)) {
   start(creator);
   publishPrototypeContent();
@@ -33,16 +34,21 @@ for (const creator of Object.keys(GAME_CONFIG.creators)) {
   assert.equal(gameState.currentContent, 'beauty');
   assert.equal(gameState.campaignHistory.length, 4);
   assert.equal(gameState.budget, 330);
-  assert.equal(advanceRound(), false);
+  while (advanceRound()) {
+    publishPrototypeContent();
+    applyPrototypeOperation('hold');
+    assertAccounting();
+  }
+  assert.equal(gameState.currentRound, GAME_CONFIG.rounds);
   assert.ok(getPrototypeWrapped().bestLane.count > 0);
   assertAccounting();
 }
 
 // A no-spend career must never generate Infinity or count free reach twice.
 start('lifestyle', 'lifestyle');
-for (let day = 1; day <= 3; day++) {
+for (let day = 1; day <= GAME_CONFIG.rounds; day++) {
   publishPrototypeContent(); applyPrototypeOperation('hold'); assertAccounting();
-  if (day < 3) advanceRound();
+  if (day < GAME_CONFIG.rounds) advanceRound();
 }
 assert.equal(gameState.budget, 500);
 assert.equal(calculateFundingEfficiency(), null);

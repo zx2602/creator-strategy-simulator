@@ -18,7 +18,7 @@ export function renderStart() {
       <div class="hero-copy">
         <span class="hero-kicker">A CREATOR STRATEGY GAME</span>
         <h1 class="hero-title">CREATOR<br><em>LIFE</em><span class="title-spark" aria-hidden="true">✦</span></h1>
-        <p class="hero-tagline">Three days. One creator. Your kind of success.</p>
+        <p class="hero-tagline">${GAME_CONFIG.rounds} days. One creator. Your kind of success.</p>
         <div class="hero-cta">${button(`${icon('play')} START`, 'start')}</div>
         <div class="starter-stats"><span><strong>${GAME_CONFIG.rounds}</strong>days</span><span><strong>${money(GAME_CONFIG.initial.budget)}</strong>budget</span><span><strong>4</strong>endings</span></div>
       </div>
@@ -32,7 +32,7 @@ const endings = () => Object.values(GAME_CONFIG.wrapped.personas).map(p => `<spa
 const statTiles = () => [['coin', 'Budget', 'Spend it to grow'], ['eye', 'Views', 'How many saw you'], ['people', 'Followers', 'Who stayed'], ['face-happy', 'Sentiment', 'How they feel']]
   .map(([symbol, label, hint]) => `<div class="tour-stat">${icon(symbol)}<strong>${label}</strong><small>${hint}</small></div>`).join('');
 const tour = () => [
-  { icon: 'trophy', title: 'Become a creator in 3 days.', body: `<p>Every choice shapes which creator you become. At the end, <strong>Creator Wrapped</strong> shows one of four endings.</p><div class="tour-row">${endings()}</div>` },
+  { icon: 'trophy', title: `Become a creator in ${GAME_CONFIG.rounds} days.`, body: `<p>Every choice shapes which creator you become. At the end, <strong>Creator Wrapped</strong> shows one of four endings.</p><div class="tour-row">${endings()}</div>` },
   { icon: 'calendar', title: 'Each day has 3 steps.', body: `<ol class="tour-steps"><li>${icon('book')}<strong>Plan</strong><small>Read the market, pick a video</small></li><li>${icon('eye')}<strong>Results</strong><small>See who watched</small></li><li>${icon('tools')}<strong>Move</strong><small>Promote, polish, switch or wait</small></li></ol>` },
   { icon: 'coin', title: 'Watch your 4 numbers.', body: `<div class="tour-stats">${statTiles()}</div><p>They stay at the top of the screen. <span class="delta up">▲ green</span> means up today, <span class="delta down">▼ red</span> means down.</p>` },
   { icon: 'mail', title: 'Surprises can happen.', body: `<p>After your move, a <strong>brand offer</strong> or a <strong>comment storm</strong> may appear. Your answer changes your numbers.</p><div class="tour-event"><div><label>Offer</label><strong>$240</strong></div><div><label>Fit</label><strong>Natural</strong></div><div><label>Risk</label><strong>Low</strong></div></div>` },
