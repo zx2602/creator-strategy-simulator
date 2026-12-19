@@ -1,135 +1,76 @@
-# Creator Strategy Simulator · Creator Life
+# Creator Life · Cozy Pixel Loft
 
-An original pixel-style browser life simulator built with HTML, CSS, and JavaScript. Choose a creator, read a changing fictional market, publish content, and decide whether to Promote, Optimize, Pivot, or Hold across six rounds. Creator Wrapped records the resulting career.
+**Final integrated project — Design with Code & Computation**
 
-Team source: [zx2602/creator-strategy-simulator](https://github.com/zx2602/creator-strategy-simulator).
+[Play the final game](https://creator-life-cozy-loft.manchizixuan.chatgpt.site/)
 
-**This is the Phase 1 prototype and verified team-development baseline, not the completed V1 game.** All market data and probabilities are fictional; this does not reproduce TikTok or predict creator success. No framework, package installation, external font service, or third-party asset is required.
+Creator Life is an original pixel-art browser simulation of a creator's career. It explores how changing audience interests, content decisions, promotion budgets, and platform feedback shape growth. All market data and probabilities are fictional; the game is an educational model, not a prediction of real platform success.
 
-## Project documentation
+## How to play
 
-- [Project brief](docs/PROJECT_BRIEF.md): concept, intended experience, educational purpose, current status.
-- [Game Logic V1](docs/GAME_RULES.md): agreed values and formulas from `GAME_CONFIG`, with explicit prototype exceptions.
-- [Visual guide](docs/VISUAL_GUIDE.md): original pixel direction, reusable styles, tokens, and CSS ownership.
-- [Team workflow](docs/TEAM_WORKFLOW.md): four roles, branches, PR process, shared-file rules, build/deployment workflow.
-- [State contract](docs/STATE_CONTRACT.md): every existing state field, overlapping data, and known behavior deliberately preserved.
-- [Baseline verification](docs/VERIFICATION.md): what was compared and tested during this refactor.
+1. Choose one of three creator identities and begin with $500.
+2. Review the current Trend Brief to compare popularity, market change, competition, and audience fit.
+3. Publish content, review organic performance, and choose Promote, Optimize, Pivot, or Hold.
+4. Continue across six days, responding to changing trends and behavior-dependent brand or backlash events.
+5. Review your Creator Wrapped: career statistics, strategy strengths, content lane, and one of four creator personas. Start a new career to explore a different strategy.
+
+The final Cozy Loft interface uses original, coordinated pixel art, a day calendar, tap-to-reveal career metrics, a compact studio dock, and next-step guidance. Music and sound effects can be controlled separately. Button clicks, confirmed spending, and actual increases in views or followers have distinct sounds. The original instrumental loop and effects are generated locally with Web Audio.
 
 ## Run locally
 
-From this folder:
+No dependencies or external asset services are required. From the repository root:
 
 ```sh
-python3 -m http.server 4173 --bind 127.0.0.1
+npm start
+# Or: python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:4173`. Serve over HTTP: JavaScript modules do not reliably load by double-clicking `index.html`. Runtime files are ready to serve without building.
-
-Node.js is used only for development checks and static packaging:
+Open http://127.0.0.1:4173/. Use an HTTP server rather than opening index.html directly because the game uses JavaScript modules.
 
 ```sh
-node scripts/check.mjs
-node scripts/build.mjs
+npm run check
+npm run build
 ```
 
-If npm is installed, `npm start`, `npm run check`, and `npm run build` invoke the same commands. No dependency installation is needed.
-
-## Current status
-
-Substantially working: Creator Selection, two cycles of the three-round market, Content Selection presentation, one shared `gameState`, persistent HUD, round progression, follower conversion and accounting foundations, basic operation interactions, accumulated Wrapped metrics, reset, and JSON career export.
-
-Phase 2 remains pending: real Organic Performance scoring, performance-tier promotion efficiency, optimization affecting real performance, automatic Brand Deal/backlash events, real event consequences and once-per-game limits, Best Content Lane by performance, Operating Strength calculations, and all four persona scores.
-
-Organic views still use deterministic fixtures. Event dialogs remain non-mutating previews. Wrapped persona and strengths are fixed illustrations. The existing content-selection optimization-reset issue is documented and preserved; fixing it belongs in a separate feature PR.
+The checks exercise module syntax, gameplay, operations, events, Wrapped, audio, and rendering. The build generates the static `dist/` directory, which is intentionally Git-ignored. The hosted final game uses the same runtime source and assets as this release.
 
 ## Source structure
 
-```text
-index.html
-assets/
-  backgrounds/             Original studio scene
-  characters/              Three original portraits
-  icons/                   Original favicon
-  ui/                      Bundled original pixel font
-css/
-  tokens.css               Shared design tokens
-  base.css                 Reset, page shell, typography, accessibility
-  components.css           Shared buttons, HUD, panels, meters, dialogs
-  screens/
-    start.css              Original start screen
-    creator-market.css     Creator, market, and content presentation
-    operations.css         Organic result and operating desk
-    events.css             Event-specific extension point
-    wrapped.css            Career record, persona sheet, timeline
-js/
-  config.js                Frozen V1 rules + explicitly separate demo data
-  state.js                 One shared gameState; in-place reset
-  app.js                   Initialization, navigation, feature wiring
-  engine.js                Thin compatibility exports; no implementation
-  ui.js                    Thin compatibility exports; no implementation
-  shared/
-    ui.js                  Reusable primitives, formatting, presentation labels
-    hud.js                 Persistent player stats
-    modal.js               Dialog lifecycle, focus, feedback
-    logic.js               Generic clamp and pending-result helper
-    render.js              Integration-owned screen registry and render shell
-    shell.js               Start, 3-step day track, how-to-play cards, day card, restart dialog
-    trail.js               Display-only day-start numbers for HUD arrows and the budget trend
-  features/
-    creator-market/
-      logic.js             Creator selection and current market access
-      view.js              Creator selection; market and video choice side by side (Plan screen)
-      controller.js        Feature input handlers
-    operations/
-      logic.js             Content path, followers, performance/action demos
-      view.js              Organic result, operations, action/result dialogs
-      controller.js        Publishing/actions and unconfirmed modal choices
-    events/
-      logic.js             Pending V1 event entry points
-      view.js              Existing brand/backlash dialog previews
-      controller.js        Preview interactions
-    wrapped/
-      logic.js             Actual accumulated metrics + illustrative results
-      view.js              Creator Wrapped
-      controller.js        Career export and restart action
-scripts/
-  check.mjs                Recursive syntax checks + both smoke suites
-  smoke.mjs                Existing accounting/operation checks
-  render-smoke.mjs         Screen/dialog module integration checks
-  build.mjs                Rebuilds static dist/ from source
-docs/                     Team documentation listed above
-.openai/hosting.json        Existing private Site deployment identity
-```
+| Path | Responsibility |
+| --- | --- |
+| `index.html`, `studio.css`, `css/` | Page and shared visual system |
+| `assets/loft/` | Original Cozy Loft artwork and icons |
+| `js/config.js`, `js/state.js` | Shared game rules and state |
+| `js/app.js`, `js/studio.js` | Navigation, interaction and final studio interface |
+| `js/features/creator-market/` | Creator, market and content selection |
+| `js/features/operations/` | Organic performance, decisions and accounting |
+| `js/features/events/` | Brand and backlash triggers and consequences |
+| `js/features/wrapped/` | Career analysis and outcome |
+| `js/shared/` | Shared UI, dialogs, feedback and audio |
+| `scripts/` | Checks, smoke tests and static build |
 
-## Four-person ownership
+The features share one gameState. Calculations and mutations belong in logic modules, feature presentation in view modules, and user actions in controllers. Configuration centralizes game rules and thresholds. New work should preserve these contracts.
 
-| Person | Branch | Scope |
-| --- | --- | --- |
-| 1 | `feature/creator-market` | Creator + Market, Content Selection presentation, shared visual consistency |
-| 2 | `feature/core-operations` | Organic Performance, all four actions, followers, budget/views/history accounting |
-| 3 | `feature/events` | Brand/backlash triggers, responses, event history and limits |
-| 4 | `feature/wrapped-integration` | Wrapped metrics, strengths/personas, integration, testing, PR review/merging |
+## Team contributions
 
-Each feature owns its `logic.js`, `view.js`, `controller.js`, and screen stylesheet. Person 1 owns the start-screen styles; shared shell and registry changes are coordinated with Person 4.
+| Team role | Scope |
+| --- | --- |
+| 1 | Creator selection, market research, content selection and visual consistency |
+| 2 | Organic performance, four operation choices, budget and growth accounting |
+| 3 | Brand deals, backlash events and event consequences |
+| 4 | Creator Wrapped, persona and strategy analysis, integration and testing |
 
-## Shared contracts
+The final main branch integrates the team's feature work, the six-day expansion, the original Cozy Loft redesign, and the subsequent audio improvements. Development branches, pull requests, and commit history remain available as records of the process. For future changes, branch from main, make a focused commit, and open a pull request; coordinate edits to shared state, configuration, and UI.
 
-Always import the existing `gameState` from `js/state.js`; never recreate money, views, followers, sentiment, or round state in a feature. Its fields and reset identity are unchanged. Fixed balance and presentation thresholds live in `GAME_CONFIG` in `js/config.js`; UI displays derive costs and limits from it.
+## Design and development documentation
 
-`logic.js` owns calculations/mutations. `view.js` owns feature markup. `controller.js` connects feature events to logic and receives navigation/render callbacks. `app.js` owns overall phase flow. Shared UI, HUD, and modal code are reused rather than copied.
+These documents preserve the team's original design decisions, logic sheet, implementation contracts, and prototype history. Historical descriptions of earlier phases should not be interpreted as limitations of the final game.
 
-The old `js/engine.js` and `js/ui.js` paths remain small re-export facades so existing imports/tests continue working. New code should import the relevant feature/shared module directly. Pending V1 functions still return `{ implemented: false, phase: 2, function: '…' }`.
+- [Project brief](docs/PROJECT_BRIEF.md)
+- [Game rules and data](docs/GAME_RULES.md)
+- [Visual guide](docs/VISUAL_GUIDE.md)
+- [Team workflow](docs/TEAM_WORKFLOW.md)
+- [State contract](docs/STATE_CONTRACT.md)
+- [Baseline verification](docs/VERIFICATION.md)
 
-## Branch workflow
-
-`main` is the stable shared baseline. Pull latest `main`, switch to your feature branch, work, commit, push, open a PR targeting `main`, review, then merge. New gameplay work does not go directly on `main`.
-
-Coordinate changes to `state.js`, `config.js`, `app.js`, shared UI/CSS, the render registry, and test/build files. See [TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) for copyable commands and the content-presentation/accounting boundary between Persons 1 and 2.
-
-## Generated output and deployment
-
-`dist/` is generated and Git-ignored. It was removed from tracking to prevent duplicate branch conflicts; required deployment files were not removed from the source or build workflow.
-
-Run checks, then `node scripts/build.mjs` before deployment. The build recursively copies all runtime source/assets into `dist/`, including nested feature modules and stylesheets. `.openai/hosting.json` still points to that output for the existing private Site. Do not edit `dist/` manually or change the hosted Site identity when connecting GitHub.
-
-This team-preparation task creates a source baseline; it does not add Phase 2 gameplay or change Site sharing. Browser/layout verification is distinct from the lightweight render smoke tests.
+[Earlier Pixel Studio prototype (archive)](https://creator-life-studio.heatherma1026.chatgpt.site/)

@@ -3,7 +3,7 @@ import { gameState } from '../../state.js';
 import { publishContent, previewOperation, commitOperation, canOperate } from './logic.js';
 import { renderOperationDialog, showOperationResult } from './view.js';
 
-export function createOperationsController({ navigate, renderScreen, rng = Math.random, afterPublish = () => {} }) {
+export function createOperationsController({ navigate, renderScreen, rng = Math.random, afterPublish = () => {}, onResultShown = () => {} }) {
   // Unconfirmed modal input only. No duplicate player state lives here.
   let pendingOperation = null;
   function refreshPreview() {
@@ -22,6 +22,9 @@ export function createOperationsController({ navigate, renderScreen, rng = Math.
         // Integration hook (e.g. the Events next-round penalty) before the result is shown.
         afterPublish();
         navigate('performance');
+        // Sound follows the actual (possibly penalty-adjusted) result, not a preview.
+        const {organicViews, followers} = gameState.currentPerformance;
+        onResultShown({spent:0, views:organicViews, followers});
       },
       'to-operation': () => navigate('operation'),
       operation: target => {
@@ -54,6 +57,7 @@ export function createOperationsController({ navigate, renderScreen, rng = Math.
         pendingOperation = null;
         renderScreen({ focus: false });
         showOperationResult(result);
+        onResultShown({spent:result.cost, views:result.views, followers:result.followers});
       },
     },
   };
