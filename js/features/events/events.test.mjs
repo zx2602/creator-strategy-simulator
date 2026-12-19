@@ -310,3 +310,23 @@ test('GAME_CONFIG.events is the single event balance source', () => {
   assert.deepEqual(fits.map(fit => fit.brandRisk), [0.05, 0.15, 0.30]);
   assert.deepEqual(fits.map(fit => fit.sentiment), [4, 0, -4]);
 });
+
+test('event growth invokes the result cue once after resolving and displaying effects', () => withDialog(nodes => {
+  setup({round:3,views:55000,content:'comedy',creator:'entertainment'});
+  const heard=[];
+  const controller=createEventsController({rng:()=>0,onResultShown:result=>heard.push({result,html:nodes['#dialog-content'].innerHTML})});
+  controller.start();
+  assert.equal(heard.length,0);
+  controller.actions['event-accept']();
+  assert.equal(heard.length,1);
+  assert.deepEqual(heard[0].result,{spent:0,views:0,followers:0});
+  controller.start(); // reopening an existing result is silent
+  assert.equal(heard.length,1);
+  controller.actions['event-continue']();
+  controller.actions['event-fight']();
+  assert.equal(heard.length,2);
+  assert.ok(heard[1].result.views>0 && heard[1].result.followers>0);
+  assert.match(heard[1].html,/You joined the debate/);
+  controller.actions['event-fight']();
+  assert.equal(heard.length,2);
+}));

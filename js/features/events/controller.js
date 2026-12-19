@@ -16,7 +16,7 @@ export function createEventActions() {
 
 // Opt-in API for Person 4. The existing main application still imports only
 // createEventActions(), so this branch cannot interrupt its operating flow.
-export function createEventsController({ onComplete = () => {}, renderScreen = () => {}, rng = Math.random } = {}) {
+export function createEventsController({ onComplete = () => {}, renderScreen = () => {}, rng = Math.random, onResultShown = () => {} } = {}) {
   const session = createEventSession({ rng });
   let active = null;
   let result = null;
@@ -34,6 +34,8 @@ export function createEventsController({ onComplete = () => {}, renderScreen = (
     active = null;
     renderScreen({ focus: false });
     renderEventResult(result);
+    const {budget, views, followers} = result.effects;
+    onResultShown({spent:Math.max(0,-budget), views, followers});
   };
   return {
     start() {

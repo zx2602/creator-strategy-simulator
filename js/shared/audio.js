@@ -1,4 +1,4 @@
-import { makeLoftScore, makeButtonClick } from './audio-score.js';
+import { makeLoftScore, makeButtonClick, makeCoinSpend, makeGrowthChime } from './audio-score.js';
 
 const STORAGE_KEY = 'creator-life-audio-v1';
 
@@ -9,14 +9,25 @@ export function readPreferences(storage) {
   } catch { return {music: true, effects: true}; }
 }
 
+// Result cues follow only confirmed outcome data; previews never call this API.
+// The two sounds are sequenced, never piled on top of the button click.
+export function planResultCues({spent=0,views=0,followers=0} = {}) {
+  const cues = [];
+  if (spent > 0) cues.push({kind:'spend',delay:.085});
+  if (views > 0 || followers > 0) cues.push({kind:'growth',delay:spent > 0 ? .375 : .085});
+  return cues;
+}
+
 // Independent sound bus: no coupling to the career state or render cycle.
 // Context creation/resume only happens in response to a real activated control.
-export function createGameAudio({doc = document, win = window, score = makeLoftScore, clickSound = makeButtonClick} = {}) {
+export function createGameAudio({doc = document, win = window, score = makeLoftScore, clickSound = makeButtonClick, spendSound = makeCoinSpend, growthSound = makeGrowthChime} = {}) {
   let storage;
   try { storage = win.localStorage; } catch {}
   const prefs = readPreferences(storage);
   const AudioContext = win.AudioContext || win.webkitAudioContext;
-  let ctx, musicGain, effectsGain, musicSource, clickBuffer, resumePending = null, activated = false;
+  let ctx, musicGain, effectsGain, musicSource, resumePending = null, activated = false;
+  const effectBuffers = new Map();
+  const effectFactories = {click:clickSound, spend:spendSound, growth:growthSound};
   const buttons = Array.from(doc.querySelectorAll('[data-sound-toggle]'));
 
   function updateButtons() {
@@ -40,7 +51,7 @@ export function createGameAudio({doc = document, win = window, score = makeLoftS
       musicGain = ctx.createGain();
       effectsGain = ctx.createGain();
       musicGain.gain.value = 0;
-      effectsGain.gain.value = .38;
+      effectsGain.gain.value = prefs.effects ? .38 : 0;
       musicGain.connect(ctx.destination);
       effectsGain.connect(ctx.destination);
     } catch { ctx = null; }
@@ -68,26 +79,31 @@ export function createGameAudio({doc = document, win = window, score = makeLoftS
     setMusicGain();
   }
 
-  function playClick() {
+  function playEffect(kind, delay=0) {
     if (!ctx || !prefs.effects || ctx.state !== 'running') return;
-    if (!clickBuffer) {
-      const samples=clickSound();
-      clickBuffer=ctx.createBuffer(1,samples.length,samples.sampleRate);
-      clickBuffer.copyToChannel(samples.data,0);
+    if (!effectBuffers.has(kind)) {
+      const samples=effectFactories[kind]();
+      const buffer=ctx.createBuffer(1,samples.length,samples.sampleRate);
+      buffer.copyToChannel(samples.data,0);
+      effectBuffers.set(kind,buffer);
     }
     const source=ctx.createBufferSource();
-    source.buffer=clickBuffer;
+    source.buffer=effectBuffers.get(kind);
     source.connect(effectsGain);
     source.onended=()=>source.disconnect();
-    source.start();
+    source.start(ctx.currentTime+delay);
   }
 
-  function activate({click = true} = {}) {
+  function activate({click = true, cues = []} = {}) {
     activated = true;
     if ((!prefs.music && !prefs.effects) || !openContext() || doc.hidden) return;
     function ready() {
       if (doc.hidden || ctx.state !== 'running') return;
-      try { if (click) playClick(); ensureMusic(); } catch { /* Audio must never prevent a game action. */ }
+      try {
+        if (click) playEffect('click');
+        for (const cue of cues) playEffect(cue.kind,cue.delay);
+        ensureMusic();
+      } catch { /* Audio must never prevent a game action. */ }
     }
     if (ctx.state==='running') { ready(); return; }
     try {
@@ -98,6 +114,12 @@ export function createGameAudio({doc = document, win = window, score = makeLoftS
     } catch { /* Browsers may block audio until the next user gesture. */ }
   }
 
+  function playResult(result) {
+    if (!prefs.effects) return;
+    const cues=planResultCues(result);
+    if (cues.length) activate({click:false,cues});
+  }
+
   function handleClick(event) {
     const control=event.target?.closest?.('button,summary,a[href],input[type="button"],input[type="submit"],[role="button"]');
     if (!control || control.disabled || control.getAttribute('aria-disabled')==='true') return;
@@ -106,6 +128,8 @@ export function createGameAudio({doc = document, win = window, score = makeLoftS
       prefs[kind] = !prefs[kind];
       save();
       if (!prefs.music) setMusicGain();
+      // Mute this bus immediately, including result sounds already scheduled.
+      if (effectsGain) effectsGain.gain.value = prefs.effects ? .38 : 0;
     }
     activate();
   }
@@ -124,5 +148,5 @@ export function createGameAudio({doc = document, win = window, score = makeLoftS
   // Capture runs before game actions replace the clicked element or open a dialog.
   doc.addEventListener('click',handleClick,true);
   doc.addEventListener('visibilitychange',onVisibilityChange);
-  return {preferences:()=>({...prefs})};
+  return {preferences:()=>({...prefs}),playResult};
 }

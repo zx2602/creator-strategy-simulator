@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeLoftScore, makeButtonClick } from './audio-score.js';
-import { createGameAudio, readPreferences } from './audio.js';
+import { makeLoftScore, makeButtonClick, makeCoinSpend, makeGrowthChime } from './audio-score.js';
+import { createGameAudio, readPreferences, planResultCues } from './audio.js';
 
 test('original score is finite, stereo, non-silent, bounded and loop-ready', () => {
   const track=makeLoftScore(12000);
@@ -30,7 +30,7 @@ test('preferences survive reload and invalid storage uses safe defaults', () => 
 });
 
 function fixture() {
-  const state={contexts:0,starts:[],listeners:{},gains:[],stored:null};
+  const state={contexts:0,starts:[],timeline:[],listeners:{},gains:[],stored:null};
   const controls=['music','effects'].map(kind => ({
     dataset:{soundToggle:kind},attributes:{},setAttribute(k,v){this.attributes[k]=v;},
     getAttribute(k){return this.attributes[k];},closest(){return this},
@@ -42,8 +42,8 @@ function fixture() {
   class FakeContext {
     constructor(){state.contexts++;this.state='running';this.currentTime=0;this.destination={};}
     createGain(){const gain={value:0,setTargetAtTime(value){this.value=value}};state.gains.push(gain);return {gain,connect(){}};}
-    createBuffer(){return {copyToChannel(){}};}
-    createBufferSource(){const src={loop:false,connect(){},disconnect(){},start(){state.starts.push(src.loop)}};return src;}
+    createBuffer(channels,length){return {length,copyToChannel(){}};}
+    createBufferSource(){const src={loop:false,connect(){},disconnect(){},start(when){state.starts.push(src.loop);state.timeline.push({when,length:src.buffer.length})}};return src;}
     resume(){this.state='running';return Promise.resolve()}
     suspend(){this.state='suspended';return Promise.resolve()}
   }
@@ -88,4 +88,44 @@ test('background tabs suspend playback and return without a fake click', async (
   doc.hidden=false;state.listeners.visibilitychange.fn();
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(state.starts.length,count);
+});
+
+test('result sound buffers are distinctive, audible, and smoothly end', () => {
+  const spend=makeCoinSpend(), growth=makeGrowthChime();
+  assert.ok(spend.length < growth.length);
+  for(const cue of [spend,growth]) {
+    let peak=0;
+    for(const value of cue.data) {
+      assert.ok(Number.isFinite(value));
+      peak=Math.max(peak,Math.abs(value));
+    }
+    assert.ok(peak>.5 && peak<.56);
+    assert.ok(Math.abs(cue.data[0])<.001 && Math.abs(cue.data.at(-1))<.001);
+  }
+});
+
+test('result cues use positive actual deltas and play once per growth result', () => {
+  assert.deepEqual(planResultCues({spent:0,views:0,followers:-5}),[]);
+  assert.deepEqual(planResultCues({spent:50}),[{kind:'spend',delay:.085}]);
+  assert.deepEqual(planResultCues({followers:3}),[{kind:'growth',delay:.085}]);
+  assert.deepEqual(planResultCues({views:100,followers:3}),[{kind:'growth',delay:.085}]);
+  assert.deepEqual(planResultCues({spent:50,views:100,followers:3}),[
+    {kind:'spend',delay:.085},{kind:'growth',delay:.375},
+  ]);
+});
+
+test('result sounds share the SFX bus, sequence after clicks, and respect mute', () => {
+  const {state,controls,press,audio}=fixture();
+  press();
+  audio.playResult({spent:50,views:150,followers:2});
+  const cues=state.timeline.slice(-2);
+  assert.deepEqual(cues,[{when:.085,length:makeCoinSpend().length},{when:.375,length:makeGrowthChime().length}]);
+  press(controls[0]); // music muted, cues still work
+  audio.playResult({views:2});
+  assert.equal(state.timeline.at(-1).length,makeGrowthChime().length);
+  press(controls[1]); // SFX muted
+  assert.equal(state.gains[1].value,0);
+  const count=state.timeline.length;
+  audio.playResult({spent:50,views:2});
+  assert.equal(state.timeline.length,count);
 });

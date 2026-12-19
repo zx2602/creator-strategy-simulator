@@ -119,3 +119,42 @@ export function makeButtonClick(sampleRate = 24000) {
   }
   return {sampleRate,length,data};
 }
+
+// Brief original transaction & growth cues, tuned to the warm acoustic UI.
+// The coin sound is a two-hit metallic clink; growth is a soft ascending triad.
+function cueBuffer(sampleRate, seconds, notes) {
+  const length = Math.round(sampleRate * seconds);
+  const data = new Float32Array(length);
+  for (const {at, hz, duration, decay, amplitude, partials} of notes) {
+    const start = Math.round(at * sampleRate);
+    const end = Math.min(length-start, Math.round(duration*sampleRate));
+    for (let i=0;i<end;i++) {
+      const t=i/sampleRate;
+      const env=Math.min(1,t/.003)*Math.exp(-decay*t)*Math.min(1,(end-i)/(.018*sampleRate));
+      let tone=0;
+      for (const [ratio,weight] of partials) tone+=Math.sin(TAU*hz*ratio*t)*weight;
+      data[start+i]+=tone*env*amplitude;
+    }
+  }
+  let peak=0;
+  for(const sample of data) peak=Math.max(peak, Math.abs(sample));
+  if(peak>0) for(let i=0;i<length;i++) data[i]*=.55/peak;
+  return {sampleRate,length,data};
+}
+
+export function makeCoinSpend(sampleRate=24000) {
+  const metallic=[[1,.56],[2.13,.25],[3.42,.12],[5.27,.07]];
+  return cueBuffer(sampleRate,.265,[
+    {at:0,hz:1190,duration:.185,decay:21,amplitude:.55,partials:metallic},
+    {at:.075,hz:855,duration:.19,decay:19,amplitude:.48,partials:metallic},
+  ]);
+}
+
+export function makeGrowthChime(sampleRate=24000) {
+  const mallet=[[1,.77],[2,.14],[3,.065],[4,.025]];
+  return cueBuffer(sampleRate,.58,[
+    {at:0,hz:midiHz(72),duration:.29,decay:9,amplitude:.36,partials:mallet},
+    {at:.095,hz:midiHz(76),duration:.32,decay:8,amplitude:.36,partials:mallet},
+    {at:.19,hz:midiHz(79),duration:.39,decay:7,amplitude:.45,partials:mallet},
+  ]);
+}

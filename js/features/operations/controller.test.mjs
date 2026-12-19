@@ -8,7 +8,7 @@ import { renderScreen } from '../../shared/render.js';
 import { hideModal } from '../../shared/modal.js';
 import { toggleMetric, closeMetric } from '../../studio.js';
 
-let nodes, listeners, saved, controller, randomCalls;
+let nodes, listeners, saved, controller, randomCalls, soundResults;
 const target = dataset => ({ dataset });
 const dialog = () => nodes['#dialog-content'].innerHTML;
 const state = () => structuredClone(gameState);
@@ -49,10 +49,12 @@ beforeEach(() => {
   globalThis.window = { scrollTo() {}, addEventListener() {} };
   globalThis.history = { replaceState() {} };
   randomCalls = 0;
+  soundResults = [];
   controller = createOperationsController({
     navigate: phase => { gameState.phase = phase; renderScreen(); },
     renderScreen,
     rng: () => { randomCalls++; return 0.5; },
+    onResultShown: result => soundResults.push({result,html:nodes['#game-dialog'].open ? dialog() : nodes['#main'].innerHTML}),
   });
 });
 afterEach(() => {
@@ -251,4 +253,34 @@ test('actual app click/cancel handlers complete six rounds and navigate to exist
     assert.deepEqual([...nodes['#main'].innerHTML.matchAll(/<span>DAY (\d+)<\/span>/g)].map(m => Number(m[1])), [1, 2, 3, 4, 5, 6]);
     assert.equal(nodes['#toast'].textContent, undefined, 'App must not report an interaction error.');
   } finally { Math.random = previousRandom; }
+});
+
+test('only committed organic and paid/free operation results trigger audio after display', () => {
+  publish();
+  assert.equal(soundResults.length,1);
+  assert.match(soundResults[0].html,/Your video is live/);
+  assert.deepEqual(soundResults[0].result,{spent:0,views:24300,followers:700});
+  controller.actions.publish();
+  renderScreen();
+  controller.actions['to-operation']();
+  open('promote');
+  controller.actions['select-promotion'](target({amount:'150'}));
+  assert.equal(soundResults.length,1);
+  controller.clearPending();
+  confirm();
+  assert.equal(soundResults.length,1);
+  open('promote');
+  confirm();
+  assert.equal(soundResults.length,2);
+  assert.match(soundResults[1].html,/Promote done/);
+  assert.deepEqual(soundResults[1].result,{spent:50,views:gameState.lastOperation.views,followers:gameState.lastOperation.followers});
+  confirm();
+  assert.equal(soundResults.length,2);
+  advanceRound();
+  controller.actions.publish();
+  open('hold'); confirm();
+  assert.equal(soundResults.length,4);
+  assert.equal(soundResults[3].result.spent,0);
+  assert.ok(soundResults[3].result.views>0);
+  assert.match(soundResults[3].html,/Hold done/);
 });

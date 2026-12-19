@@ -14,7 +14,7 @@ import { showGuide, showRestartDialog, showOnboarding, onboardingStep, showDayCa
 import { markDayStart, resetTrail } from './shared/trail.js';
 import { createGameAudio } from './shared/audio.js';
 
-createGameAudio();
+const audio = createGameAudio();
 
 // Integration owns phase transitions; feature controllers own their interactions.
 export function navigate(phase) {
@@ -33,9 +33,9 @@ function refreshSelection(action, key) {
   document.querySelector(`[data-action="${action}"][data-key="${key}"]`)?.focus({ preventScroll: true });
 }
 
-const operations = createOperationsController({ navigate, renderScreen, afterPublish: () => applyNextRoundPenalty() });
+const operations = createOperationsController({ navigate, renderScreen, afterPublish: () => applyNextRoundPenalty(), onResultShown: audio.playResult });
 // Event checkpoint runs after the operation result is acknowledged, before the round advances.
-const events = createEventsController({ renderScreen, onComplete: () => navigate(advanceRound() ? 'trends' : 'wrapped') });
+const events = createEventsController({ renderScreen, onComplete: () => navigate(advanceRound() ? 'trends' : 'wrapped'), onResultShown: audio.playResult });
 function restart(phase) {
   resetGame();
   resetTrail();
